@@ -1,5 +1,11 @@
 # PortWatch VI+
 
+[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-shyoffline.github.io%2Fportwatch--vi--plus-00F0FF?style=for-the-badge&logo=githubpages&logoColor=0A0B0F)](https://shyoffline.github.io/portwatch-vi-plus/)
+[![Deploy Status](https://github.com/ShyOffline/portwatch-vi-plus/actions/workflows/deploy.yml/badge.svg)](https://github.com/ShyOffline/portwatch-vi-plus/actions/workflows/deploy.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10B981.svg)](LICENSE)
+
+> **Launch the Live App:** **[https://shyoffline.github.io/portwatch-vi-plus/](https://shyoffline.github.io/portwatch-vi-plus/)** — opens directly in your browser with zero installation required.
+
 **PortWatch VI+** is an open-source, data-rich community telemetry dashboard tracking unofficial GTA VI PC compatibility layers, static recompilation projects, replicated 3D vs. 2D benchmarks, VRAM requirements, and DMCA takedown history—inspired by `portwatch-vi.xyz`, rebuilt with strict verification hygiene, hardware-aware FPS modeling, and zero ad/malware clutter.
 
 > **Legal & Safety Disclaimer:** PortWatch VI+ is strictly an informational telemetry tracker and benchmark aggregator. **No copyrighted game files, leaked console executables, decrypted assets, or encryption keys are hosted or linked anywhere in this repository.** PortWatch VI+ is not affiliated with Rockstar Games or Take-Two Interactive. Beware of fraudulent "GTA VI 60 FPS Repack" installers circulating online—legitimate open-source compatibility layers never bundle copyrighted game data.
