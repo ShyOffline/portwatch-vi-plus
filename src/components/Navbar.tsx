@@ -14,11 +14,30 @@ interface NavbarProps {
   compareCount: number
   watchlistCount: number
   feedCount: number
+  totalTesters: number
   syncedAt: string
   sourceMode: 'live' | 'snapshot'
   isSyncing: boolean
   onSyncNow: () => void
   onOpenSubmitModal: () => void
+}
+
+function PalmSilhouette({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 180 44"
+      fill="none"
+      aria-hidden="true"
+      className={`pointer-events-none h-full w-auto select-none opacity-35 ${
+        flip ? '-scale-x-100' : ''
+      }`}
+    >
+      <path
+        d="M0 44V18C18 14 38 15 58 24C44 12 31 6 14 4C35 2 56 8 74 22C67 10 56 3 42 0H70C80 7 88 16 94 27C102 18 116 14 134 15C119 19 108 26 102 36C116 30 134 28 154 32C136 35 122 39 112 44H0Z"
+        fill="#1e1535"
+      />
+    </svg>
+  )
 }
 
 export function Navbar({
@@ -27,6 +46,7 @@ export function Navbar({
   compareCount,
   watchlistCount,
   feedCount,
+  totalTesters,
   syncedAt,
   sourceMode,
   isSyncing,
@@ -38,35 +58,48 @@ export function Navbar({
     { id: 'estimator', label: 'FPS Estimator' },
     { id: 'compare', label: 'Compare', count: `${compareCount}/3` },
     { id: 'feed', label: 'News & DMCA', count: String(feedCount) },
-    { id: 'watchlist', label: 'Watchlist', count: watchlistCount > 0 ? String(watchlistCount) : undefined },
+    {
+      id: 'watchlist',
+      label: 'Watchlist',
+      count: watchlistCount > 0 ? String(watchlistCount) : undefined,
+    },
   ]
 
   return (
-    <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6">
-      <div className="telemetry-glass mx-auto max-w-[1040px] rounded-2xl px-3.5 py-2.5 sm:px-4">
-        <div className="flex items-center justify-between gap-3">
-          {/* Signature Vice Dusk Monogram Brand */}
+    <div className="sticky top-0 z-40">
+      {/* Signature Rockstar-style Animated Leonida Sunset Announcement Ribbon */}
+      <div className="rs-sunset-ribbon relative flex h-9 items-center justify-center overflow-hidden px-4 text-[#19142c]">
+        <div className="absolute inset-y-0 left-0 hidden sm:block">
+          <PalmSilhouette />
+        </div>
+        <div className="absolute inset-y-0 right-0 hidden sm:block">
+          <PalmSilhouette flip />
+        </div>
+
+        <p className="relative z-10 truncate font-telemetry text-[10px] font-bold uppercase tracking-[0.18em] sm:text-[11px]">
+          PORTWATCH VI+ LIVE TELEMETRY · {totalTesters.toLocaleString()} LAB TESTERS · AUTO-SYNCED EVERY 2 HOURS
+        </p>
+      </div>
+
+      {/* Minimalist Rockstar-style Obsidian-Indigo Header */}
+      <header className="border-b border-white/[0.07] bg-[#111117]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1060px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          {/* Frameless Rockstar-style VI+ Monogram */}
           <button
             id="nav-brand-home"
             type="button"
             onClick={() => onSelectTab('race')}
-            className="group flex shrink-0 items-center gap-2.5 text-left focus:outline-none"
+            className="group flex shrink-0 items-baseline gap-2 text-left focus:outline-none"
           >
-            <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0A0D16] ring-1 ring-white/[0.14] transition-all group-hover:ring-[#FF3D7F]/60">
-              <span className="font-display text-xs font-bold tracking-tight text-white">
-                VI<span className="text-[#00F0FF]">+</span>
-              </span>
-              <span className="absolute right-1 bottom-0 left-1 h-[2px] rounded-full vice-bar-fill opacity-85" />
+            <span className="font-artdeco text-[26px] font-extrabold tracking-tight text-white transition-colors group-hover:text-[#FFF9CB]">
+              VI<span className="text-[#FFB2C6]">+</span>
             </span>
-            <div className="whitespace-nowrap">
-              <span className="font-display text-[15px] font-bold tracking-tight text-[#F5F8FD]">
-                PortWatch <span className="text-[#FF3D7F]">VI</span>
-                <span className="text-[#00F0FF]">+</span>
-              </span>
-            </div>
+            <span className="hidden font-telemetry text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A6A5BD] transition-colors group-hover:text-[#FFF9CB] sm:inline">
+              PORTWATCH
+            </span>
           </button>
 
-          {/* Centered Floating Glass Nav Pills */}
+          {/* Clean Editorial Navigation */}
           <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
             {navLinks.map((item) => {
               const isActive = activeTab === item.id
@@ -76,26 +109,26 @@ export function Navbar({
                   id={`nav-tab-${item.id}`}
                   type="button"
                   onClick={() => onSelectTab(item.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-[13px] font-medium transition-all ${
+                  className={`relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
                     isActive
-                      ? 'bg-white/[0.1] text-[#FFFFFF] shadow-inner ring-1 ring-white/[0.12]'
-                      : 'text-[#8F9BB3] hover:bg-white/[0.04] hover:text-[#E8EDF5]'
+                      ? 'bg-white/[0.08] text-[#FFF9CB]'
+                      : 'text-[#A6A5BD] hover:text-[#FFF9CB]'
                   }`}
                 >
                   {item.id === 'estimator' && (
                     <Gauge
                       className={`h-3.5 w-3.5 ${
-                        isActive ? 'text-[#00F0FF]' : 'text-[#6B778F]'
+                        isActive ? 'text-[#EEFF99]' : 'text-[#84839E]'
                       }`}
                     />
                   )}
                   <span>{item.label}</span>
                   {item.count && (
                     <span
-                      className={`rounded-md px-1.5 py-0.5 font-telemetry text-[10px] leading-none ${
+                      className={`rounded-full px-1.5 py-0.5 font-telemetry text-[10px] leading-none ${
                         isActive
-                          ? 'bg-[#00F0FF]/15 text-[#00F0FF]'
-                          : 'bg-white/[0.05] text-[#6B778F]'
+                          ? 'bg-[#FFB2C6]/20 text-[#FFB2C6]'
+                          : 'bg-white/[0.06] text-[#8A89A6]'
                       }`}
                     >
                       {item.count}
@@ -106,39 +139,41 @@ export function Navbar({
             })}
           </nav>
 
-          {/* Right Controls: Quiet Live Sync + Action Button */}
-          <div className="flex shrink-0 items-center gap-2">
+          {/* Right Controls: Quiet Live Sync + Rockstar Pastel Pink Pill CTA */}
+          <div className="flex shrink-0 items-center gap-2.5">
             <button
               id="sync-live-data-btn"
               type="button"
               disabled={isSyncing}
               onClick={onSyncNow}
               title="Auto-checks every 2 hours · Click to sync live now"
-              className="hidden items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 font-telemetry text-[11px] text-[#9AA6BE] transition-colors hover:border-[#00F0FF]/40 hover:text-[#E8EDF5] sm:inline-flex"
+              className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.12] bg-white/[0.03] px-3 py-1.5 font-telemetry text-[11px] text-[#B8B6CE] transition-colors hover:border-[#FFF9CB]/45 hover:text-[#FFF9CB] sm:inline-flex"
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
                   isSyncing
-                    ? 'bg-[#FF9E44]'
+                    ? 'bg-[#FFDF80]'
                     : sourceMode === 'live'
-                      ? 'bg-[#10E3B4]'
-                      : 'bg-[#00F0FF]'
+                      ? 'bg-[#99FFAA]'
+                      : 'bg-[#FFB2C6]'
                 }`}
               />
               <span>
                 {isSyncing ? 'Syncing…' : formatRelativeTime(syncedAt)}
               </span>
-              <RefreshCw className={`h-3 w-3 opacity-70 ${isSyncing ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`h-3 w-3 opacity-75 ${isSyncing ? 'animate-spin' : ''}`}
+              />
             </button>
 
             <button
               id="open-submit-report-btn"
               type="button"
               onClick={onOpenSubmitModal}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#F5F8FD] px-3.5 py-1.5 text-xs font-semibold text-[#08090E] transition-all hover:bg-[#00F0FF] active:scale-[0.98]"
+              className="rs-pill-pink inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-4 py-1.5 text-xs font-bold active:scale-[0.98]"
             >
-              <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-              <span>Log run</span>
+              <Plus className="h-3.5 w-3.5 stroke-[2.75]" />
+              <span>Log Run</span>
             </button>
           </div>
         </div>
@@ -146,7 +181,7 @@ export function Navbar({
         {/* Mobile Scrollable Tab Bar */}
         <nav
           aria-label="Mobile navigation"
-          className="mt-2 flex items-center gap-1 overflow-x-auto border-t border-white/[0.06] pt-2 lg:hidden"
+          className="flex items-center gap-1.5 overflow-x-auto border-t border-white/[0.06] px-4 py-2 lg:hidden"
         >
           {navLinks.map((item) => {
             const isActive = activeTab === item.id
@@ -156,10 +191,10 @@ export function Navbar({
                 id={`mobile-nav-tab-${item.id}`}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                   isActive
-                    ? 'bg-white/[0.1] text-white'
-                    : 'text-[#8B97AF] hover:text-white'
+                    ? 'bg-[#FFB2C6] text-[#111117]'
+                    : 'text-[#A6A5BD] hover:text-[#FFF9CB]'
                 }`}
               >
                 {item.id === 'estimator' && <Gauge className="h-3 w-3" />}
@@ -170,7 +205,7 @@ export function Navbar({
             )
           })}
         </nav>
-      </div>
-    </header>
+      </header>
+    </div>
   )
 }

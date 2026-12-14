@@ -100,14 +100,17 @@ export function Watchlist({
   return (
     <section aria-label="Personal Watchlist" className="space-y-5">
       {/* Header & JSON Export/Import */}
-      <div className="telemetry-card rounded-2xl p-5">
+      <div className="rs-card-indigo rounded-[24px] p-5 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="flex items-center gap-2 font-display text-xl font-bold text-[#F1F5FB]">
-              <Star className="h-5 w-5 fill-[#00F0FF] text-[#00F0FF]" />
+            <p className="font-telemetry text-[10px] font-semibold uppercase tracking-[0.2em] text-[#B1A1E8]">
+              Tracked Projects
+            </p>
+            <h2 className="mt-1 flex items-center gap-2 font-artdeco text-3xl font-extrabold text-[#FFF9CB] sm:text-4xl">
+              <Star className="h-5 w-5 fill-[#FFDF80] text-[#FFDF80]" />
               <span>Personal Watchlist</span>
             </h2>
-            <p className="mt-1 text-xs text-[#8B97AF]">
+            <p className="mt-1 text-xs text-[#A6A5BD]">
               Persisted in browser localStorage. Tracks Playability Score and 3D FPS
               gains since the moment you starred each project.
             </p>
@@ -118,7 +121,7 @@ export function Watchlist({
               id="watchlist-export-btn"
               type="button"
               onClick={handleExportJson}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#141824] px-3 py-1.5 text-xs font-semibold text-[#D5DFEF] transition-colors hover:border-[#00F0FF]/40 hover:text-[#00F0FF]"
+              className="rs-pill-outline inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Export JSON</span>
@@ -127,7 +130,7 @@ export function Watchlist({
               id="watchlist-import-btn"
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#141824] px-3 py-1.5 text-xs font-semibold text-[#D5DFEF] transition-colors hover:border-[#00F0FF]/40 hover:text-[#00F0FF]"
+              className="rs-pill-outline inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold"
             >
               <Upload className="h-3.5 w-3.5" />
               <span>Import JSON</span>
@@ -144,10 +147,10 @@ export function Watchlist({
 
         {statusMessage && (
           <div
-            className={`mt-3 rounded-lg border px-3 py-2 text-xs ${
+            className={`mt-3 rounded-2xl border px-3.5 py-2.5 text-xs ${
               statusMessage.kind === 'ok'
-                ? 'border-[#10B981]/30 bg-[#10B981]/10 text-[#6EE7B7]'
-                : 'border-[#FF2A85]/35 bg-[#FF2A85]/12 text-[#FF8CB9]'
+                ? 'border-[#99FFAA]/35 bg-[#142e25]/70 text-[#99FFAA]'
+                : 'border-[#F4717C]/40 bg-[#321532]/75 text-[#FFB2C6]'
             }`}
           >
             {statusMessage.text}
@@ -158,7 +161,7 @@ export function Watchlist({
       {/* Starred Build Cards */}
       {entries.length > 0 ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {entries.map((entry) => {
+          {entries.map((entry, idx) => {
             const build = builds.find((b) => b.id === entry.buildId)
             if (!build) return null
             const currentScore = getBuildPlayabilityScore(build, false)
@@ -174,7 +177,7 @@ export function Watchlist({
             return (
               <div
                 key={entry.buildId}
-                className="telemetry-card flex flex-col justify-between rounded-2xl p-5"
+                className={`${idx % 2 === 0 ? 'rs-card-plum' : 'rs-card-cobalt'} podium-card flex flex-col justify-between rounded-[24px] p-5`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
@@ -182,12 +185,12 @@ export function Watchlist({
                       <button
                         type="button"
                         onClick={() => onInspectBuild(build.id)}
-                        className="inline-flex items-center gap-1.5 font-display text-lg font-bold text-[#F1F5FB] hover:text-[#00F0FF]"
+                        className="inline-flex items-center gap-1.5 font-artdeco text-2xl font-extrabold text-[#FFF9CB] transition-colors hover:text-[#FFB2C6]"
                       >
                         <span>{build.name}</span>
-                        <ArrowUpRight className="h-4 w-4 text-[#7D89A1]" />
+                        <ArrowUpRight className="h-4 w-4 text-[#A6A5BD]" />
                       </button>
-                      <p className="font-telemetry text-[11px] text-[#7D89A1]">
+                      <p className="font-telemetry text-[11px] text-[#A6A5BD]">
                         {build.version} · Starred {starredDate}
                       </p>
                     </div>
@@ -196,7 +199,7 @@ export function Watchlist({
                       type="button"
                       title="Remove from Watchlist"
                       onClick={() => onToggleStar(build)}
-                      className="rounded-lg border border-white/[0.08] bg-[#141824] p-2 text-[#8B97AF] transition-colors hover:border-[#FF2A85]/40 hover:text-[#FF6AA8]"
+                      className="rounded-full border border-white/[0.1] bg-[#0c0d1b] p-2 text-[#A6A5BD] transition-colors hover:border-[#F4717C]/50 hover:text-[#FFB2C6]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -204,59 +207,59 @@ export function Watchlist({
 
                   {/* Delta Metrics Since Starring */}
                   <div className="mt-4 grid grid-cols-2 gap-3">
-                    <div className="telemetry-panel-inset rounded-xl p-3">
-                      <span className="font-telemetry text-[10px] uppercase tracking-wider text-[#7D89A1]">
+                    <div className="telemetry-panel-inset rounded-2xl p-3.5">
+                      <span className="font-telemetry text-[10px] uppercase tracking-wider text-[#9A96B0]">
                         Playability Score
                       </span>
                       <div className="mt-1 flex items-baseline gap-2">
-                        <span className="font-telemetry text-xl font-bold text-[#F1F5FB]">
+                        <span className="font-telemetry text-xl font-bold text-[#FFF9CB]">
                           {currentScore.toFixed(1)}
                         </span>
                         <span
                           className={`inline-flex items-center gap-0.5 font-telemetry text-xs font-semibold ${
-                            scoreDelta >= 0 ? 'text-[#00F0FF]' : 'text-[#FF6AA8]'
+                            scoreDelta >= 0 ? 'text-[#FFC596]' : 'text-[#F4717C]'
                           }`}
                         >
                           <TrendingUp className="h-3 w-3" />
                           {scoreDelta >= 0 ? `+${scoreDelta.toFixed(1)}` : scoreDelta.toFixed(1)}
                         </span>
                       </div>
-                      <p className="mt-0.5 font-telemetry text-[10px] text-[#6B778F]">
+                      <p className="mt-0.5 font-telemetry text-[10px] text-[#7A7996]">
                         Baseline: {entry.baselineScore.toFixed(1)}
                       </p>
                     </div>
 
-                    <div className="telemetry-panel-inset rounded-xl p-3">
-                      <span className="font-telemetry text-[10px] uppercase tracking-wider text-[#7D89A1]">
+                    <div className="telemetry-panel-inset rounded-2xl p-3.5">
+                      <span className="font-telemetry text-[10px] uppercase tracking-wider text-[#9A96B0]">
                         3D Native FPS (RT Off)
                       </span>
                       <div className="mt-1 flex items-baseline gap-2">
-                        <span className="font-telemetry text-xl font-bold text-[#F1F5FB]">
+                        <span className="font-telemetry text-xl font-bold text-[#FFF9CB]">
                           {currentFps}
                         </span>
                         <span
                           className={`font-telemetry text-xs font-semibold ${
-                            fpsDelta >= 0 ? 'text-[#34D399]' : 'text-[#FF6AA8]'
+                            fpsDelta >= 0 ? 'text-[#99FFAA]' : 'text-[#F4717C]'
                           }`}
                         >
                           {fpsDelta >= 0 ? `+${fpsDelta}` : fpsDelta} FPS
                         </span>
                       </div>
-                      <p className="mt-0.5 font-telemetry text-[10px] text-[#6B778F]">
+                      <p className="mt-0.5 font-telemetry text-[10px] text-[#7A7996]">
                         Baseline: {entry.baselineFps3d} FPS
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs">
-                  <span className="text-[#8B97AF]">
+                <div className="mt-4 flex items-center justify-between border-t border-white/[0.08] pt-3 text-xs">
+                  <span className="text-[#A6A5BD]">
                     {build.testersCount} testers · {build.medianCrashFreeMins}m stability
                   </span>
                   <button
                     type="button"
                     onClick={() => onInspectBuild(build.id)}
-                    className="font-telemetry text-[11px] font-semibold text-[#00F0FF] hover:underline"
+                    className="font-telemetry text-[11px] font-semibold text-[#FFB2C6] transition-colors hover:text-[#FFF9CB]"
                   >
                     Open Drawer →
                   </button>
@@ -266,19 +269,19 @@ export function Watchlist({
           })}
         </div>
       ) : (
-        <div className="telemetry-card rounded-2xl p-8 text-center">
-          <Star className="mx-auto h-8 w-8 text-[#5F6B82]" />
-          <h3 className="mt-3 font-display text-base font-bold text-[#F1F5FB]">
-            Your Watchlist is empty
+        <div className="rs-card-indigo rounded-[24px] p-8 text-center">
+          <Star className="mx-auto h-8 w-8 text-[#7A7996]" />
+          <h3 className="mt-3 font-artdeco text-2xl font-extrabold text-[#FFF9CB]">
+            Your Watchlist is Empty
           </h3>
-          <p className="mx-auto mt-1 max-w-md text-xs text-[#8B97AF]">
-            Star any build in The Race leaderboard to benchmark its progress over time,
+          <p className="mx-auto mt-1 max-w-md text-xs text-[#A6A5BD]">
+            Star any build in Active PC Ports to benchmark its progress over time,
             or load sample baseline entries below.
           </p>
           <button
             type="button"
             onClick={() => onImportWatchlist(DEFAULT_DEMO_WATCHLIST)}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#00F0FF]/35 bg-[#00F0FF]/12 px-4 py-2 text-xs font-semibold text-[#00F0FF] hover:bg-[#00F0FF]/20"
+            className="rs-pill-pink mt-4 inline-flex items-center gap-1.5 px-5 py-2 text-xs font-bold"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Load Sample Watchlist</span>
@@ -288,21 +291,21 @@ export function Watchlist({
 
       {/* Quick Star Bar */}
       {unstarredVerified.length > 0 && (
-        <div className="telemetry-card rounded-2xl p-4">
-          <p className="font-telemetry text-[11px] uppercase tracking-wider text-[#7D89A1]">
+        <div className="rs-card-indigo rounded-[24px] p-5">
+          <p className="font-telemetry text-[11px] uppercase tracking-wider text-[#A6A5BD]">
             Quick-Star Other Lab Verified Builds
           </p>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             {unstarredVerified.map((b) => (
               <button
                 key={b.id}
                 type="button"
                 onClick={() => onToggleStar(b)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#0D1018] px-3 py-1.5 text-xs font-medium text-[#C4CFE2] transition-colors hover:border-[#00F0FF]/40 hover:text-[#00F0FF]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#0c0d1b] px-3.5 py-1.5 text-xs font-medium text-[#E4E2F0] transition-colors hover:border-[#FFDF80]/60 hover:text-[#FFDF80]"
               >
                 <Star className="h-3.5 w-3.5" />
                 <span>{b.name}</span>
-                <span className="font-telemetry text-[10px] text-[#7D89A1]">
+                <span className="font-telemetry text-[10px] text-[#8A89A6]">
                   ({getBuildPlayabilityScore(b, false).toFixed(1)})
                 </span>
               </button>

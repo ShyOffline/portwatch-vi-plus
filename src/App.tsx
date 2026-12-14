@@ -331,13 +331,14 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#090B10] text-[#EDF2FA]">
+    <div className="min-h-screen bg-[#111117] text-[#F5F5F7]">
       <Navbar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         compareCount={compareIds.length}
         watchlistCount={watchlist.length}
         feedCount={feedEvents.length}
+        totalTesters={meta.totalTesters}
         syncedAt={meta.syncedAt}
         sourceMode={meta.sourceMode}
         isSyncing={isSyncing}
@@ -346,7 +347,7 @@ export default function App() {
       />
 
       {/* Spacious Centered Editorial Container */}
-      <main className="mx-auto max-w-[1040px] space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+      <main className="mx-auto max-w-[1060px] space-y-6 px-4 py-6 sm:px-6 lg:py-8">
         {activeTab === 'race' && (
           <>
             <HeroTelemetry
@@ -403,12 +404,12 @@ export default function App() {
         )}
 
         {activeTab === 'feed' && (
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_310px]">
             <ChangeFeed
               events={feedEvents}
               onInspectBuild={handleInspectBuild}
             />
-            <div className="lg:sticky lg:top-20">
+            <div className="lg:sticky lg:top-28">
               <OfficialRadar items={radarItems} />
             </div>
           </div>
@@ -425,23 +426,40 @@ export default function App() {
         )}
       </main>
 
-      <footer className="mt-14 border-t border-white/[0.06] bg-[#07090E]">
-        <div className="mx-auto flex max-w-[1040px] flex-col gap-2 px-4 py-6 text-xs text-[#6B778F] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>
-            <strong className="font-display text-[#C4CFE2]">PortWatch VI+</strong> ·
-            MIT License · Live data via{' '}
+      {/* Understated Rockstar-Style Centered Editorial Footer */}
+      <footer className="mt-16 border-t border-white/[0.07] bg-[#0c0d1b]">
+        <div className="mx-auto flex max-w-[1060px] flex-col items-center gap-4 px-4 py-9 text-center sm:px-6">
+          <div className="flex items-center gap-3">
+            <span className="font-artdeco text-2xl font-extrabold text-[#FFF9CB]">
+              VI<span className="text-[#FFB2C6]">+</span>
+            </span>
+            <span className="font-telemetry text-[11px] uppercase tracking-[0.22em] text-[#B1A1E8]">
+              PORTWATCH COMMUNITY TELEMETRY
+            </span>
+          </div>
+
+          <a
+            href="https://github.com/ShyOffline/portwatch-vi-plus"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rs-pill-outline px-6 py-2 text-xs font-semibold"
+          >
+            View Open-Source Repository on GitHub
+          </a>
+
+          <p className="max-w-2xl text-xs leading-relaxed text-[#8A89A6]">
+            Independent open-source tracker under the MIT License. Live community data
+            synced every 2 hours from{' '}
             <a
               href="https://github.com/4lwayz/portwatch-vi"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#00E5FF] hover:underline"
+              className="text-[#FFB2C6] hover:text-[#FFF9CB] hover:underline"
             >
               4lwayz/portwatch-vi
-            </a>{' '}
-            &amp; GitHub API · Unofficial community tracker.
-          </p>
-          <p className="font-telemetry text-[11px]">
-            Zero game files hosted
+            </a>
+            , GitHub Releases, GitHub DMCA, and live news feeds. Not affiliated with or
+            endorsed by Rockstar Games or Take-Two Interactive. Zero game files hosted.
           </p>
         </div>
       </footer>
@@ -460,15 +478,15 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className="animate-drawer fixed right-4 bottom-4 z-50 flex max-w-md items-center gap-2.5 rounded-xl border border-[#00E5FF]/35 bg-[#0D131D]/95 px-4 py-3 text-xs text-[#E8EDF5] shadow-2xl backdrop-blur-md"
+          className="animate-drawer fixed right-4 bottom-4 z-50 flex max-w-md items-center gap-2.5 rounded-2xl border border-[#FFB2C6]/45 bg-[#18182d]/95 px-4 py-3 text-xs text-[#FFF9CB] shadow-2xl backdrop-blur-md"
         >
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00E5FF]" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FFB2C6]" />
           <span>{toast}</span>
           <button
             type="button"
             aria-label="Dismiss notification"
             onClick={() => setToast(null)}
-            className="ml-1 text-[#7D89A1] hover:text-white"
+            className="ml-1 text-[#A6A5BD] hover:text-white"
           >
             <X className="h-3.5 w-3.5" />
           </button>

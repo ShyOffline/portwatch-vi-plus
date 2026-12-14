@@ -30,27 +30,30 @@ export function ChangeFeed({ events, onInspectBuild }: ChangeFeedProps) {
     filter === 'all' ? events : events.filter((e) => e.type === filter)
 
   const renderIcon = (type: ChangeEventType) => {
-    if (type === 'score_jump') return <TrendingUp className="h-4 w-4 text-[#00F0FF]" />
-    if (type === 'benchmark') return <FlaskConical className="h-4 w-4 text-[#10B981]" />
-    if (type === 'repo_status') return <GitBranch className="h-4 w-4 text-[#F59E0B]" />
-    return <Skull className="h-4 w-4 text-[#FF2A85]" />
+    if (type === 'score_jump') return <TrendingUp className="h-4 w-4 text-[#FFB2C6]" />
+    if (type === 'benchmark') return <FlaskConical className="h-4 w-4 text-[#99FFAA]" />
+    if (type === 'repo_status') return <GitBranch className="h-4 w-4 text-[#FFDF80]" />
+    return <Skull className="h-4 w-4 text-[#F4717C]" />
   }
 
   return (
     <section aria-label="Live Telemetry Change Feed" className="space-y-4">
-      <div className="telemetry-card rounded-2xl p-5">
+      <div className="rs-card-indigo rounded-[24px] p-5 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="flex items-center gap-2 font-display text-xl font-bold text-[#F1F5FB]">
-              <Activity className="h-5 w-5 text-[#00F0FF]" />
+            <p className="font-telemetry text-[10px] font-semibold uppercase tracking-[0.2em] text-[#B1A1E8]">
+              Leonida Dispatch Feed
+            </p>
+            <h2 className="mt-1 flex items-center gap-2 font-artdeco text-3xl font-extrabold text-[#FFF9CB]">
+              <Activity className="h-5 w-5 text-[#FFB2C6]" />
               <span>Live Change Feed &amp; DMCA Tombstones</span>
             </h2>
-            <p className="mt-1 text-xs text-[#8B97AF]">
+            <p className="mt-1 text-xs text-[#A6A5BD]">
               Chronological telemetry stream of milestone jumps, verified lab runs,
               quarantine actions, and takedown history.
             </p>
           </div>
-          <span className="font-telemetry text-xs text-[#7D89A1]">
+          <span className="font-telemetry text-xs text-[#8A89A6]">
             {filtered.length} events shown
           </span>
         </div>
@@ -65,12 +68,12 @@ export function ChangeFeed({ events, onInspectBuild }: ChangeFeedProps) {
                 id={`feed-filter-${opt.id}`}
                 type="button"
                 onClick={() => setFilter(opt.id)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   active
                     ? opt.id === 'dmca'
-                      ? 'border-[#FF2A85]/45 bg-[#FF2A85]/15 text-[#FF7AB4]'
-                      : 'border-[#00F0FF]/45 bg-[#00F0FF]/14 text-[#00F0FF]'
-                    : 'border-white/[0.08] bg-[#0B0E15] text-[#8B97AF] hover:text-white'
+                      ? 'border-[#F4717C] bg-[#F4717C] text-[#111117]'
+                      : 'border-[#FFB2C6] bg-[#FFB2C6] text-[#111117]'
+                    : 'border-white/[0.1] bg-[#0c0d1b] text-[#A6A5BD] hover:border-white/25 hover:text-[#FFF9CB]'
                 }`}
               >
                 {opt.label}
@@ -87,17 +90,15 @@ export function ChangeFeed({ events, onInspectBuild }: ChangeFeedProps) {
           return (
             <article
               key={evt.id}
-              className={`telemetry-card rounded-2xl p-4 sm:p-5 ${
-                isDmca ? 'border-[#FF2A85]/30 bg-[#171018]' : ''
-              }`}
+              className={`${isDmca ? 'rs-card-rose' : 'rs-card-indigo'} rounded-[22px] p-4 sm:p-5`}
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3">
                   <div
-                    className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
                       isDmca
-                        ? 'border-[#FF2A85]/35 bg-[#FF2A85]/12'
-                        : 'border-white/[0.08] bg-[#0D1018]'
+                        ? 'border-[#F4717C]/35 bg-[#F4717C]/15'
+                        : 'border-white/[0.1] bg-[#0c0d1b]'
                     }`}
                   >
                     {renderIcon(evt.type)}
@@ -107,19 +108,19 @@ export function ChangeFeed({ events, onInspectBuild }: ChangeFeedProps) {
                       <button
                         type="button"
                         onClick={() => onInspectBuild(evt.buildId)}
-                        className="inline-flex items-center gap-1 font-display text-sm font-bold text-[#F1F5FB] transition-colors hover:text-[#00F0FF]"
+                        className="inline-flex items-center gap-1 font-artdeco text-lg font-extrabold text-[#FFF9CB] transition-colors hover:text-[#FFB2C6]"
                       >
                         <span>{evt.buildName}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 text-[#7D89A1]" />
+                        <ArrowUpRight className="h-3.5 w-3.5 text-[#A6A5BD]" />
                       </button>
-                      <span className="font-telemetry text-[11px] text-[#6B778F]">
+                      <span className="font-telemetry text-[11px] text-[#8A89A6]">
                         {evt.relativeTime}
                       </span>
                     </div>
-                    <h3 className="mt-1 text-sm font-semibold text-[#E2E9F5]">
+                    <h3 className="mt-1 text-sm font-semibold text-[#F5F5F7]">
                       {evt.title}
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#94A0B8]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#C7BED4]">
                       {evt.detail}
                     </p>
 
@@ -129,7 +130,7 @@ export function ChangeFeed({ events, onInspectBuild }: ChangeFeedProps) {
                           href={evt.externalUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-telemetry text-[11px] font-medium text-[#00F0FF] hover:underline"
+                          className="inline-flex items-center gap-1 font-telemetry text-[11px] font-semibold text-[#FFB2C6] transition-colors hover:text-[#FFF9CB] hover:underline"
                         >
                           <span>
                             {evt.type === 'dmca'
@@ -143,11 +144,11 @@ export function ChangeFeed({ events, onInspectBuild }: ChangeFeedProps) {
 
                     {evt.successorNames && evt.successorNames.length > 0 && (
                       <div className="mt-2.5 flex flex-wrap items-center gap-2 font-telemetry text-[11px]">
-                        <span className="text-[#B8879D]">Active Successors:</span>
+                        <span className="text-[#D4A4B8]">Active Successors:</span>
                         {evt.successorNames.map((name) => (
                           <span
                             key={name}
-                            className="rounded border border-[#00F0FF]/25 bg-[#00F0FF]/10 px-2 py-0.5 text-[#00F0FF]"
+                            className="rounded-full border border-[#EEFF99]/30 bg-[#EEFF99]/12 px-2.5 py-0.5 text-[#EEFF99]"
                           >
                             {name}
                           </span>
@@ -159,10 +160,10 @@ export function ChangeFeed({ events, onInspectBuild }: ChangeFeedProps) {
 
                 {evt.deltaLabel && (
                   <span
-                    className={`shrink-0 self-start rounded-md px-2.5 py-1 font-telemetry text-[11px] font-semibold ${
+                    className={`shrink-0 self-start rounded-full px-3 py-1 font-telemetry text-[11px] font-semibold ${
                       evt.deltaPositive
-                        ? 'border border-[#00F0FF]/25 bg-[#00F0FF]/12 text-[#00F0FF]'
-                        : 'border border-[#FF2A85]/30 bg-[#FF2A85]/12 text-[#FF7AB4]'
+                        ? 'border border-[#EEFF99]/30 bg-[#EEFF99]/14 text-[#EEFF99]'
+                        : 'border border-[#F4717C]/35 bg-[#F4717C]/15 text-[#FFB2C6]'
                     }`}
                   >
                     {evt.deltaLabel}

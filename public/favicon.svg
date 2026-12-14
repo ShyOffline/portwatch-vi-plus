@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="vd" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FF9E44"/>
-      <stop offset="50%" stop-color="#FF3D7F"/>
-      <stop offset="100%" stop-color="#00F0FF"/>
+    <linearGradient id="rsSun" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFDF80"/>
+      <stop offset="50%" stop-color="#F4717C"/>
+      <stop offset="100%" stop-color="#E963C7"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="#08090E"/>
-  <rect x="2" y="2" width="60" height="60" rx="14" stroke="url(#vd)" stroke-width="2" stroke-opacity="0.7"/>
-  <path d="M13 20L22.5 45H27.5L37 20H31.8L25 38.6L18.2 20H13Z" fill="#F4F7FC"/>
-  <rect x="40" y="20" width="5" height="25" rx="1.2" fill="url(#vd)"/>
-  <path d="M50 24V18M47 21H53" stroke="#00F0FF" stroke-width="2.4" stroke-linecap="round"/>
+  <rect width="64" height="64" rx="16" fill="#111117"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="url(#rsSun)" stroke-width="2" stroke-opacity="0.75"/>
+  <path d="M12 19L22.5 46H28L38.5 19H32.6L25.25 38.8L17.9 19H12Z" fill="#FFF9CB"/>
+  <rect x="41" y="19" width="5.5" height="27" rx="1" fill="url(#rsSun)"/>
+  <path d="M51 24V17.5M47.75 20.75H54.25" stroke="#FFB2C6" stroke-width="2.4" stroke-linecap="round"/>
 </svg>

@@ -58,11 +58,11 @@ function formatStars(n: number): string {
 }
 
 function getHardwarePillStyle(tag: HardwareTag): string {
-  if (tag === 'NVIDIA') return 'border-[#84CC16]/30 bg-[#84CC16]/10 text-[#BEF264]'
-  if (tag === 'AMD') return 'border-[#FF3D7F]/30 bg-[#FF3D7F]/10 text-[#FF8CB9]'
-  if (tag === 'Intel') return 'border-[#38BDF8]/30 bg-[#38BDF8]/10 text-[#7DD3FC]'
-  if (tag === 'Linux') return 'border-[#FF9E44]/30 bg-[#FF9E44]/10 text-[#FCD34D]'
-  return 'border-white/[0.1] bg-white/[0.04] text-[#CBD5E7]'
+  if (tag === 'NVIDIA') return 'border-[#EEFF99]/30 bg-[#EEFF99]/10 text-[#EEFF99]'
+  if (tag === 'AMD') return 'border-[#FFB2C6]/35 bg-[#FFB2C6]/10 text-[#FFB2C6]'
+  if (tag === 'Intel') return 'border-[#89F5E3]/30 bg-[#89F5E3]/10 text-[#89F5E3]'
+  if (tag === 'Linux') return 'border-[#FFC596]/35 bg-[#FFC596]/10 text-[#FFC596]'
+  return 'border-white/[0.14] bg-white/[0.05] text-[#E4E2F0]'
 }
 
 export function Leaderboard({
@@ -161,35 +161,39 @@ export function Leaderboard({
     const isStarred = starredIds.has(build.id)
     const isCompared = compareIds.includes(build.id)
 
-    const topStripe =
+    const cardSurface =
       idx === 0
-        ? 'vice-bar-fill'
+        ? 'rs-card-plum'
         : idx === 1
-          ? 'vice-bar-fill-silver'
-          : 'vice-bar-fill-amber'
+          ? 'rs-card-indigo'
+          : 'rs-card-cobalt'
+
+    const barClass =
+      idx === 0
+        ? 'rs-sunset-bar'
+        : idx === 1
+          ? 'rs-peach-bar'
+          : 'rs-aqua-bar'
 
     return (
       <article
         key={build.id}
         id={`build-row-${build.id}`}
         onClick={() => onToggleExpand(build.id)}
-        className={`telemetry-card podium-card relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl p-5 ${
-          isExpanded ? 'ring-1 ring-[#00F0FF]/50' : ''
+        className={`${cardSurface} podium-card relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[24px] p-5 ${
+          isExpanded ? 'ring-2 ring-[#FFB2C6]/65' : ''
         }`}
       >
-        {/* Signature Top Accent Hairline */}
-        <div className={`absolute top-0 right-0 left-0 h-[3px] ${topStripe}`} />
-
         <div>
-          {/* Top Row: Rank Badge + Quick Actions */}
+          {/* Top Row: Rockstar Pill Rank Badge + Star/Compare */}
           <div className="flex items-center justify-between gap-2">
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-telemetry text-[10px] font-bold uppercase tracking-wider ${
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 font-telemetry text-[10px] font-bold uppercase tracking-wider ${
                 idx === 0
-                  ? 'bg-[#FF9E44]/14 text-[#FF9E44]'
+                  ? 'bg-[#FFB2C6] text-[#111117]'
                   : idx === 1
-                    ? 'bg-[#00F0FF]/12 text-[#00F0FF]'
-                    : 'bg-white/[0.07] text-[#CBD5E7]'
+                    ? 'bg-[#B1A1E8]/20 text-[#D9D1F6]'
+                    : 'bg-[#89F5E3]/16 text-[#89F5E3]'
               }`}
             >
               {idx === 0 && <Crown className="h-3 w-3" />}
@@ -207,11 +211,11 @@ export function Leaderboard({
                 onClick={() => onToggleStar(build)}
                 className={`rounded-full p-1.5 transition-colors ${
                   isStarred
-                    ? 'bg-[#00F0FF]/15 text-[#00F0FF]'
-                    : 'text-[#6B778F] hover:bg-white/[0.06] hover:text-white'
+                    ? 'bg-[#FFDF80]/18 text-[#FFDF80]'
+                    : 'text-[#8A89A6] hover:bg-white/[0.08] hover:text-[#FFF9CB]'
                 }`}
               >
-                <Star className={`h-3.5 w-3.5 ${isStarred ? 'fill-[#00F0FF]' : ''}`} />
+                <Star className={`h-3.5 w-3.5 ${isStarred ? 'fill-[#FFDF80]' : ''}`} />
               </button>
               <button
                 id={`row-compare-${build.id}`}
@@ -220,8 +224,8 @@ export function Leaderboard({
                 onClick={() => onToggleCompare(build.id)}
                 className={`rounded-full p-1.5 transition-colors disabled:opacity-30 ${
                   isCompared
-                    ? 'bg-[#FF3D7F]/18 text-[#FF8CB9]'
-                    : 'text-[#6B778F] hover:bg-white/[0.06] hover:text-white'
+                    ? 'bg-[#FFB2C6]/20 text-[#FFB2C6]'
+                    : 'text-[#8A89A6] hover:bg-white/[0.08] hover:text-[#FFF9CB]'
                 }`}
               >
                 {isCompared ? (
@@ -233,33 +237,31 @@ export function Leaderboard({
             </div>
           </div>
 
-          {/* Identity: Avatar + Name + Release Tag + Big Score */}
+          {/* Identity + Big Warm Cream Art Deco Score */}
           <div className="mt-4 flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
               {build.avatarUrl ? (
                 <img
                   src={build.avatarUrl}
                   alt={build.name}
-                  className="h-11 w-11 shrink-0 rounded-2xl object-cover ring-1 ring-white/15"
+                  className="h-11 w-11 shrink-0 rounded-2xl object-cover ring-1 ring-white/20"
                 />
               ) : (
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#192033] font-display text-sm font-bold text-[#00F0FF] ring-1 ring-white/10">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#2f2e52] font-artdeco text-lg font-bold text-[#FFF9CB]">
                   {build.name.slice(0, 2).toUpperCase()}
                 </span>
               )}
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="truncate font-display text-lg font-bold text-[#FFFFFF]">
-                    {build.name}
-                  </h3>
-                </div>
-                <div className="mt-0.5 flex items-center gap-1.5">
+                <h3 className="truncate font-artdeco text-2xl font-extrabold text-[#FFF9CB]">
+                  {build.name}
+                </h3>
+                <div className="mt-1 flex items-center gap-1.5">
                   {build.latestRelease?.tag && (
-                    <span className="rounded bg-[#10E3B4]/14 px-1.5 py-0.5 font-telemetry text-[10px] font-semibold text-[#6EE7B7]">
+                    <span className="rounded-full bg-[#EEFF99]/16 px-2 py-0.5 font-telemetry text-[10px] font-semibold text-[#EEFF99]">
                       {build.latestRelease.tag}
                     </span>
                   )}
-                  <span className="font-telemetry text-[10px] text-[#7D89A1]">
+                  <span className="font-telemetry text-[10px] text-[#A6A5BD]">
                     {build.lastUpdatedLabel}
                   </span>
                 </div>
@@ -267,25 +269,25 @@ export function Leaderboard({
             </div>
 
             <div className="shrink-0 text-right">
-              <div className="font-display text-3xl font-bold leading-none text-[#FFFFFF]">
+              <div className="font-artdeco text-4xl font-extrabold leading-none text-[#FFF9CB]">
                 {score.toFixed(1)}
-                <span className="text-sm font-medium text-[#00F0FF]">%</span>
+                <span className="text-lg font-bold text-[#FFB2C6]">%</span>
               </div>
-              <span className="font-telemetry text-[10px] text-[#8B97AF]">
+              <span className="font-telemetry text-[10px] text-[#B1A1E8]">
                 {eff.activeRtOn ? 'RT on' : 'RT off'}
               </span>
             </div>
           </div>
 
-          {/* Repo link */}
-          <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-[#7D89A1]">
+          {/* Repo link & Stars */}
+          <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-[#A6A5BD]">
             {build.repoUrl ? (
               <a
                 href={build.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="inline-flex min-w-0 items-center gap-1 font-telemetry hover:text-[#00F0FF]"
+                className="inline-flex min-w-0 items-center gap-1 font-telemetry hover:text-[#FFF9CB]"
               >
                 <span className="truncate">{build.repoSlug}</span>
                 <ExternalLink className="h-3 w-3 shrink-0 opacity-70" />
@@ -296,29 +298,29 @@ export function Leaderboard({
               </span>
             )}
             {build.githubStars != null && build.githubStars > 0 && (
-              <span className="shrink-0 font-telemetry text-[#FBBF24]">
+              <span className="shrink-0 font-telemetry text-[#FFDF80]">
                 ★ {formatStars(build.githubStars)}
               </span>
             )}
           </div>
 
-          {/* 3-Stat Telemetry Strip */}
-          <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-[#0A0D16]/90 p-2.5 text-center font-telemetry">
+          {/* 3-Metric Telemetry Block */}
+          <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-[#0c0d1b]/80 p-2.5 text-center font-telemetry">
             <div>
-              <p className="text-sm font-bold text-[#00F0FF]">{eff.avgFps}</p>
-              <p className="text-[10px] text-[#7D89A1]">3D FPS</p>
+              <p className="text-sm font-bold text-[#FFC596]">{eff.avgFps}</p>
+              <p className="text-[10px] text-[#9A99B5]">3D FPS</p>
             </div>
-            <div className="border-x border-white/[0.06]">
-              <p className="text-sm font-bold text-[#F0F4FA]">
+            <div className="border-x border-white/[0.08]">
+              <p className="text-sm font-bold text-[#FFF9CB]">
                 {eff.vramGb > 0 ? `${eff.vramGb}G` : '—'}
               </p>
-              <p className="text-[10px] text-[#7D89A1]">VRAM</p>
+              <p className="text-[10px] text-[#9A99B5]">VRAM</p>
             </div>
             <div>
-              <p className="text-sm font-bold text-[#10E3B4]">
+              <p className="text-sm font-bold text-[#99FFAA]">
                 {build.crashesPerHour != null ? `${build.crashesPerHour.toFixed(2)}/h` : '—'}
               </p>
-              <p className="text-[10px] text-[#7D89A1]">Crashes</p>
+              <p className="text-[10px] text-[#9A99B5]">Crashes</p>
             </div>
           </div>
 
@@ -327,7 +329,7 @@ export function Leaderboard({
             {build.hardware.slice(0, 4).map((hw) => (
               <span
                 key={hw}
-                className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${getHardwarePillStyle(hw)}`}
+                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getHardwarePillStyle(hw)}`}
               >
                 {hw}
               </span>
@@ -335,17 +337,17 @@ export function Leaderboard({
           </div>
         </div>
 
-        {/* Bottom Progress Bar & Drawer Hint */}
-        <div className="mt-4 pt-3 border-t border-white/[0.06]">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+        {/* Sunset Progress Track & Drawer Hint */}
+        <div className="mt-4 border-t border-white/[0.08] pt-3">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
             <div
-              className={`${topStripe} h-full rounded-full`}
+              className={`${barClass} h-full rounded-full`}
               style={{ width: `${Math.min(100, Math.max(4, score))}%` }}
             />
           </div>
-          <div className="mt-2 flex items-center justify-between font-telemetry text-[10px] text-[#7D89A1]">
+          <div className="mt-2 flex items-center justify-between font-telemetry text-[10px] text-[#A6A5BD]">
             <span>{build.testersCount.toLocaleString()} testers</span>
-            <span className={isExpanded ? 'text-[#00F0FF]' : 'text-[#929EB6]'}>
+            <span className={isExpanded ? 'text-[#FFB2C6]' : 'text-[#FFF9CB]/85'}>
               {isExpanded
                 ? 'Viewing details ▲'
                 : build.latestRelease
@@ -367,19 +369,20 @@ export function Leaderboard({
     const isDmca = build.tier === 'dmca'
     const isUnverified = build.tier === 'unverified'
 
+    const surfaceClass = isDmca ? 'rs-card-rose opacity-85' : 'rs-card-indigo'
     const barFillClass = isDmca
-      ? 'vice-bar-fill-dmca'
+      ? 'rs-rose-bar'
       : isUnverified
-        ? 'vice-bar-fill-amber'
-        : 'vice-bar-fill'
+        ? 'rs-peach-bar'
+        : 'rs-sunset-bar'
 
     return (
       <article
         key={build.id}
         id={`build-row-${build.id}`}
-        className={`telemetry-card rounded-2xl p-4 sm:p-5 transition-colors ${
-          isExpanded ? 'border-[#00F0FF]/40' : 'hover:border-white/[0.14]'
-        } ${isDmca ? 'opacity-80' : ''}`}
+        className={`${surfaceClass} rounded-[22px] p-4 sm:p-5 transition-all ${
+          isExpanded ? 'ring-2 ring-[#FFB2C6]/50' : 'hover:border-[#FFB2C6]/30'
+        }`}
       >
         <div
           role="button"
@@ -395,7 +398,7 @@ export function Leaderboard({
         >
           <div className="flex items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="w-7 shrink-0 text-center font-telemetry text-xs font-bold text-[#7D89A1]">
+              <span className="w-8 shrink-0 text-center font-artdeco text-lg font-bold text-[#B1A1E8]">
                 {rankNumber !== null ? `#${String(rankNumber).padStart(2, '0')}` : isDmca ? 'RIP' : 'NEW'}
               </span>
 
@@ -406,7 +409,7 @@ export function Leaderboard({
                   className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-white/15"
                 />
               ) : (
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#192033] font-display text-xs font-bold text-[#00F0FF]">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2f2e52] font-artdeco text-base font-bold text-[#FFF9CB]">
                   {build.name.slice(0, 2).toUpperCase()}
                 </span>
               )}
@@ -414,32 +417,32 @@ export function Leaderboard({
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3
-                    className={`font-display text-base font-bold ${
+                    className={`font-artdeco text-xl font-bold ${
                       isDmca
-                        ? 'text-[#C2A6B4] line-through decoration-[#FF3D7F]/60'
-                        : 'text-[#F5F8FD]'
+                        ? 'text-[#D6B0C2] line-through decoration-[#F4717C]/70'
+                        : 'text-[#FFF9CB]'
                     }`}
                   >
                     {build.name}
                   </h3>
                   {build.latestRelease?.tag && (
-                    <span className="rounded bg-[#10E3B4]/12 px-1.5 py-0.5 font-telemetry text-[10px] font-semibold text-[#6EE7B7]">
+                    <span className="rounded-full bg-[#EEFF99]/14 px-2 py-0.5 font-telemetry text-[10px] font-semibold text-[#EEFF99]">
                       {build.latestRelease.tag}
                     </span>
                   )}
-                  <span className="font-telemetry text-[11px] text-[#6B778F]">
+                  <span className="font-telemetry text-[11px] text-[#8E8DA8]">
                     {build.lastUpdatedLabel}
                   </span>
                 </div>
 
-                <div className="mt-0.5 flex flex-wrap items-center gap-2 font-telemetry text-[11px] text-[#7D89A1]">
+                <div className="mt-0.5 flex flex-wrap items-center gap-2 font-telemetry text-[11px] text-[#A6A5BD]">
                   {build.repoUrl ? (
                     <a
                       href={build.repoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1 hover:text-[#00F0FF]"
+                      className="inline-flex items-center gap-1 hover:text-[#FFF9CB]"
                     >
                       <span>{build.repoSlug}</span>
                       <ExternalLink className="h-2.5 w-2.5 opacity-75" />
@@ -448,7 +451,7 @@ export function Leaderboard({
                     <span>{build.repoSlug || 'No public repo'}</span>
                   )}
                   {build.githubStars != null && build.githubStars > 0 && (
-                    <span className="text-[#FBBF24]">★ {formatStars(build.githubStars)}</span>
+                    <span className="text-[#FFDF80]">★ {formatStars(build.githubStars)}</span>
                   )}
                 </div>
               </div>
@@ -456,18 +459,18 @@ export function Leaderboard({
 
             <div className="flex shrink-0 items-center gap-3">
               <div className="hidden items-center gap-3 font-telemetry text-xs md:flex">
-                <span className="font-semibold text-[#00F0FF]">
+                <span className="font-bold text-[#FFC596]">
                   {eff.avgFps > 0 ? `${eff.avgFps} FPS` : '0 FPS'}
                 </span>
                 {eff.vramGb > 0 && (
-                  <span className="text-[#CBD5E7]">{eff.vramGb.toFixed(1)} GB</span>
+                  <span className="text-[#E4E2F0]">{eff.vramGb.toFixed(1)} GB</span>
                 )}
-                <span className="inline-flex items-center gap-1 text-[#8B97AF]">
+                <span className="inline-flex items-center gap-1 text-[#A6A5BD]">
                   <Users className="h-3 w-3" />
                   {build.testersCount.toLocaleString()}
                 </span>
                 {build.crashesPerHour != null && build.crashesPerHour > 0 && (
-                  <span className="inline-flex items-center gap-0.5 text-[#34D399]">
+                  <span className="inline-flex items-center gap-0.5 text-[#99FFAA]">
                     <Zap className="h-3 w-3" />
                     {build.crashesPerHour.toFixed(2)}/h
                   </span>
@@ -475,11 +478,11 @@ export function Leaderboard({
               </div>
 
               <div className="text-right">
-                <span className="font-display text-xl font-bold text-[#FFFFFF]">
+                <span className="font-artdeco text-2xl font-extrabold text-[#FFF9CB]">
                   {score.toFixed(1)}
-                  <span className="text-xs font-medium text-[#7D89A1]">%</span>
+                  <span className="text-sm font-bold text-[#FFB2C6]">%</span>
                 </span>
-                <p className="font-telemetry text-[10px] text-[#7D89A1]">
+                <p className="font-telemetry text-[10px] text-[#A6A5BD]">
                   {eff.activeRtOn ? 'RT on' : 'RT off'}
                 </p>
               </div>
@@ -494,11 +497,11 @@ export function Leaderboard({
                   onClick={() => onToggleStar(build)}
                   className={`rounded-full p-1.5 transition-colors ${
                     isStarred
-                      ? 'bg-[#00F0FF]/15 text-[#00F0FF]'
-                      : 'text-[#6B778F] hover:bg-white/[0.06] hover:text-white'
+                      ? 'bg-[#FFDF80]/18 text-[#FFDF80]'
+                      : 'text-[#8A89A6] hover:bg-white/[0.08] hover:text-[#FFF9CB]'
                   }`}
                 >
-                  <Star className={`h-3.5 w-3.5 ${isStarred ? 'fill-[#00F0FF]' : ''}`} />
+                  <Star className={`h-3.5 w-3.5 ${isStarred ? 'fill-[#FFDF80]' : ''}`} />
                 </button>
                 <button
                   id={`row-compare-${build.id}`}
@@ -507,8 +510,8 @@ export function Leaderboard({
                   onClick={() => onToggleCompare(build.id)}
                   className={`rounded-full p-1.5 transition-colors disabled:opacity-30 ${
                     isCompared
-                      ? 'bg-[#FF3D7F]/18 text-[#FF8CB9]'
-                      : 'text-[#6B778F] hover:bg-white/[0.06] hover:text-white'
+                      ? 'bg-[#FFB2C6]/20 text-[#FFB2C6]'
+                      : 'text-[#8A89A6] hover:bg-white/[0.08] hover:text-[#FFF9CB]'
                   }`}
                 >
                   {isCompared ? (
@@ -521,10 +524,10 @@ export function Leaderboard({
                   type="button"
                   aria-label={`Toggle details for ${build.name}`}
                   onClick={() => onToggleExpand(build.id)}
-                  className="rounded-full p-1.5 text-[#6B778F] hover:bg-white/[0.06] hover:text-white"
+                  className="rounded-full p-1.5 text-[#8A89A6] hover:bg-white/[0.08] hover:text-[#FFF9CB]"
                 >
                   {isExpanded ? (
-                    <ChevronUp className="h-4 w-4 text-[#00F0FF]" />
+                    <ChevronUp className="h-4 w-4 text-[#FFB2C6]" />
                   ) : (
                     <ChevronDown className="h-4 w-4" />
                   )}
@@ -533,18 +536,18 @@ export function Leaderboard({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pl-0 sm:pl-10">
+          <div className="flex flex-wrap items-center justify-between gap-2 pl-0 sm:pl-11">
             <div className="flex flex-wrap items-center gap-1.5">
               {build.hardware.slice(0, 5).map((hw) => (
                 <span
                   key={hw}
-                  className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${getHardwarePillStyle(hw)}`}
+                  className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getHardwarePillStyle(hw)}`}
                 >
                   {hw}
                 </span>
               ))}
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06] sm:w-56">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08] sm:w-56">
               <div
                 className={`${barFillClass} h-full rounded-full`}
                 style={{ width: `${Math.min(100, Math.max(2, score))}%` }}
@@ -573,14 +576,14 @@ export function Leaderboard({
 
   return (
     <section aria-label="Active PC ports leaderboard" className="space-y-5">
-      {/* Header + Search */}
+      {/* Rockstar Editorial Header */}
       <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="font-telemetry text-[10px] font-semibold uppercase tracking-[0.18em] text-[#FF9E44]">
-            COMMUNITY BENCHMARK STANDINGS
+          <p className="font-telemetry text-[10px] font-bold uppercase tracking-[0.2em] text-[#B1A1E8]">
+            ONLY IN LEONIDA · LIVE STANDINGS
           </p>
-          <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#FFFFFF] sm:text-3xl">
-            Active PC ports
+          <h2 className="mt-1 font-artdeco text-4xl font-extrabold text-[#FFF9CB] sm:text-[42px]">
+            Active PC Ports
           </h2>
         </div>
 
@@ -589,10 +592,10 @@ export function Leaderboard({
             id="toggle-render-upscaled"
             type="button"
             onClick={() => onToggleUpscaled(!upscaled)}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               upscaled
-                ? 'border-[#00F0FF]/40 bg-[#00F0FF]/14 text-[#00F0FF]'
-                : 'border-white/[0.08] bg-[#10131C] text-[#8F9BB3] hover:text-white'
+                ? 'border-[#EEFF99]/50 bg-[#EEFF99]/16 text-[#EEFF99]'
+                : 'border-white/[0.12] bg-[#18182d] text-[#B8B6CE] hover:text-[#FFF9CB]'
             }`}
           >
             <Sparkles className="h-3 w-3" />
@@ -600,21 +603,21 @@ export function Leaderboard({
           </button>
 
           <div className="relative w-48 sm:w-56">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#6B778F]" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#8A89A6]" />
             <input
               id="leaderboard-search-input"
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search ports or tags…"
-              className="w-full rounded-xl border border-white/[0.08] bg-[#10131C] py-1.5 pr-7 pl-8 text-xs text-[#F0F4FA] placeholder-[#5F6B84] focus:border-[#00F0FF]/45 focus:outline-none"
+              className="w-full rounded-full border border-white/[0.12] bg-[#18182d] py-1.5 pr-8 pl-9 text-xs text-[#F5F5F7] placeholder-[#8A89A6] focus:border-[#FFB2C6]/60 focus:outline-none"
             />
             {search && (
               <button
                 type="button"
                 aria-label="Clear search"
                 onClick={() => setSearch('')}
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[#6B778F] hover:text-white"
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-[#8A89A6] hover:text-[#FFF9CB]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -623,9 +626,9 @@ export function Leaderboard({
         </div>
       </div>
 
-      {/* Crisp Single-Line Filter Toolbar */}
+      {/* Single-Line Rockstar Pill Filter Deck */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex shrink-0 rounded-xl border border-white/[0.08] bg-[#10131C] p-1">
+        <div className="inline-flex shrink-0 rounded-full border border-white/[0.1] bg-[#18182d] p-1">
           {(
             [
               { id: 'best', label: 'Best mode' },
@@ -638,10 +641,10 @@ export function Leaderboard({
               id={`toggle-rt-${opt.id}`}
               type="button"
               onClick={() => onChangeRtMode(opt.id)}
-              className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                 rtMode === opt.id
-                  ? 'bg-white/[0.12] text-[#FFFFFF]'
-                  : 'text-[#8F9BB3] hover:text-[#E2E9F5]'
+                  ? 'bg-[#FFB2C6] text-[#111117]'
+                  : 'text-[#B8B6CE] hover:text-[#FFF9CB]'
               }`}
             >
               {opt.label}
@@ -649,8 +652,8 @@ export function Leaderboard({
           ))}
         </div>
 
-        <div className="inline-flex flex-wrap items-center gap-0.5 rounded-xl border border-white/[0.08] bg-[#10131C] px-2 py-1">
-          <span className="px-1.5 text-[11px] text-[#6B778F]">Runs on</span>
+        <div className="inline-flex flex-wrap items-center gap-0.5 rounded-full border border-white/[0.1] bg-[#18182d] px-2.5 py-1">
+          <span className="px-1.5 text-[11px] text-[#8A89A6]">Runs on</span>
           {HARDWARE_PILLS.map((pill) => {
             const active = selectedHardware.includes(pill.tag)
             return (
@@ -659,10 +662,10 @@ export function Leaderboard({
                 id={`filter-pill-${pill.tag.toLowerCase()}`}
                 type="button"
                 onClick={() => toggleHardwareTag(pill.tag)}
-                className={`rounded-lg px-2 py-0.5 text-xs font-medium transition-colors ${
+                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-[#00F0FF]/15 text-[#00F0FF] ring-1 ring-[#00F0FF]/40'
-                    : 'text-[#9AA6BE] hover:bg-white/[0.05] hover:text-white'
+                    ? 'bg-[#FFF9CB] text-[#111117]'
+                    : 'text-[#C5C3DC] hover:bg-white/[0.06] hover:text-[#FFF9CB]'
                 }`}
               >
                 {pill.label}
@@ -671,25 +674,25 @@ export function Leaderboard({
           })}
         </div>
 
-        <div className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#10131C] px-3 py-1.5 text-xs">
-          <span className="text-[#6B778F]">Sort</span>
+        <div className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#18182d] px-3.5 py-1.5 text-xs">
+          <span className="text-[#8A89A6]">Sort</span>
           <select
             id="leaderboard-sort-select"
             aria-label="Sort projects"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
-            className="bg-transparent font-medium text-[#F0F4FA] focus:outline-none"
+            className="bg-transparent font-semibold text-[#FFF9CB] focus:outline-none"
           >
-            <option value="score" className="bg-[#10131C]">
+            <option value="score" className="bg-[#18182d] text-[#F5F5F7]">
               Progress
             </option>
-            <option value="fps3d" className="bg-[#10131C]">
+            <option value="fps3d" className="bg-[#18182d] text-[#F5F5F7]">
               3D FPS
             </option>
-            <option value="vram" className="bg-[#10131C]">
+            <option value="vram" className="bg-[#18182d] text-[#F5F5F7]">
               Lowest VRAM
             </option>
-            <option value="updated" className="bg-[#10131C]">
+            <option value="updated" className="bg-[#18182d] text-[#F5F5F7]">
               Latest release
             </option>
           </select>
@@ -700,7 +703,7 @@ export function Leaderboard({
             id="clear-leaderboard-filters-btn"
             type="button"
             onClick={clearFilters}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#FF8CB9] hover:text-white"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#FFB2C6] hover:text-[#FFF9CB]"
           >
             <X className="h-3.5 w-3.5" />
             <span>Reset</span>
@@ -708,24 +711,23 @@ export function Leaderboard({
         )}
       </div>
 
-      {/* FLAGSHIP 3-COLUMN PODIUM SHOWCASE */}
+      {/* FLAGSHIP 3-COLUMN TONAL ROCKSTAR PODIUM */}
       {showPodiumLayout && (
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {podiumBuilds.map((b, idx) => renderPodiumCard(b, idx))}
           </div>
 
-          {/* Full-width Expanded Drawer for whichever Podium Card is selected */}
           {expandedPodiumBuild && (
-            <div className="telemetry-card rounded-2xl px-5 pb-5 pt-1 border-[#00F0FF]/35">
-              <div className="flex items-center justify-between pt-3 text-xs text-[#8F9BB3]">
-                <span className="font-display font-bold text-[#F5F8FD]">
+            <div className="rs-card-indigo rounded-[24px] px-5 pb-5 pt-1 ring-1 ring-[#FFB2C6]/35">
+              <div className="flex items-center justify-between pt-3 text-xs text-[#A6A5BD]">
+                <span className="font-artdeco text-xl font-bold text-[#FFF9CB]">
                   {expandedPodiumBuild.name} — Release Notes &amp; Lab Breakdown
                 </span>
                 <button
                   type="button"
                   onClick={() => onToggleExpand(expandedPodiumBuild.id)}
-                  className="inline-flex items-center gap-1 font-telemetry text-[11px] text-[#00F0FF] hover:underline"
+                  className="inline-flex items-center gap-1 font-telemetry text-[11px] font-semibold text-[#FFB2C6] hover:text-[#FFF9CB]"
                 >
                   <span>Close</span>
                   <X className="h-3.5 w-3.5" />
@@ -748,11 +750,11 @@ export function Leaderboard({
         </div>
       )}
 
-      {/* REMAINING RANKED CONTENDERS */}
+      {/* RANKED CONTENDERS */}
       {contenderBuilds.length > 0 ? (
         <div className="space-y-2.5">
           {showPodiumLayout && (
-            <p className="pt-1 font-telemetry text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6B778F]">
+            <p className="pt-2 font-telemetry text-[10px] font-bold uppercase tracking-[0.18em] text-[#B1A1E8]">
               RANKED CONTENDERS (#4 – #{filteredAndSorted.verified.length})
             </p>
           )}
@@ -762,30 +764,30 @@ export function Leaderboard({
         </div>
       ) : (
         !showPodiumLayout && (
-          <div className="telemetry-card rounded-2xl p-8 text-center text-sm text-[#8F9BB3]">
+          <div className="rs-card-indigo rounded-[24px] p-8 text-center text-sm text-[#A6A5BD]">
             No ranked builds match your active filters.
           </div>
         )
       )}
 
       {/* COLLAPSIBLE EARLY LAB / QUARANTINE */}
-      <div className="rounded-2xl border border-white/[0.07] bg-[#0D1018]">
+      <div className="rs-card-indigo overflow-hidden rounded-[22px]">
         <button
           id="toggle-quarantined-section-btn"
           type="button"
           onClick={() => setShowQuarantined((p) => !p)}
-          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-white/[0.02]"
+          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-white/[0.03]"
         >
           <div className="flex flex-wrap items-center gap-2.5">
-            <AlertTriangle className="h-4 w-4 text-[#FF9E44]" />
-            <span className="font-display text-sm font-bold text-[#F1F5FB]">
+            <AlertTriangle className="h-4 w-4 text-[#FFDF80]" />
+            <span className="font-artdeco text-xl font-bold text-[#FFF9CB]">
               Early Lab Builds &amp; Quarantine
             </span>
-            <span className="rounded-full bg-[#FF9E44]/14 px-2.5 py-0.5 font-telemetry text-[11px] font-semibold text-[#FCD34D]">
+            <span className="rounded-full bg-[#FFDF80]/16 px-2.5 py-0.5 font-telemetry text-[11px] font-semibold text-[#FFDF80]">
               {filteredAndSorted.unverified.length} builds · &lt;{VERIFIED_TESTER_THRESHOLD} testers
             </span>
           </div>
-          <span className="inline-flex items-center gap-1 font-telemetry text-xs text-[#8B97AF]">
+          <span className="inline-flex items-center gap-1 font-telemetry text-xs text-[#A6A5BD]">
             <span>{showQuarantined ? 'Hide' : 'Show'}</span>
             {showQuarantined ? (
               <ChevronUp className="h-4 w-4" />
@@ -796,33 +798,33 @@ export function Leaderboard({
         </button>
 
         {showQuarantined && (
-          <div className="space-y-2.5 border-t border-white/[0.06] p-4">
+          <div className="space-y-2.5 border-t border-white/[0.08] p-4">
             {filteredAndSorted.unverified.map((b) => renderRowCard(b, null))}
           </div>
         )}
       </div>
 
-      {/* COLLAPSIBLE DMCA TOMBSTONES & ARCHIVED */}
-      <div className="rounded-2xl border border-white/[0.07] bg-[#0D1018]">
+      {/* COLLAPSIBLE DMCA TOMBSTONES & ARCHIVED (Rockstar Deep Rose Card) */}
+      <div className="rs-card-rose overflow-hidden rounded-[22px]">
         <button
           id="toggle-archived-section-btn"
           type="button"
           onClick={() => setShowArchived((p) => !p)}
-          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-white/[0.02]"
+          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-white/[0.03]"
         >
           <div className="flex flex-wrap items-center gap-2.5">
-            <Skull className="h-4 w-4 text-[#FF3D7F]" />
-            <span className="font-display text-sm font-bold text-[#F1F5FB]">
+            <Skull className="h-4 w-4 text-[#FFB2C6]" />
+            <span className="font-artdeco text-xl font-bold text-[#FFF9CB]">
               DMCA Tombstones &amp; Retired Builds
             </span>
-            <span className="rounded-full bg-[#FF3D7F]/14 px-2.5 py-0.5 font-telemetry text-[11px] font-semibold text-[#FF8CB9]">
+            <span className="rounded-full bg-[#FFB2C6]/18 px-2.5 py-0.5 font-telemetry text-[11px] font-semibold text-[#FFB2C6]">
               {filteredAndSorted.dmca.length} archived
             </span>
-            <span className="hidden font-telemetry text-[11px] text-[#6B778F] sm:inline">
+            <span className="hidden font-telemetry text-[11px] text-[#B89BB0] sm:inline">
               VIctory-NVIDIA · Belobug · Leonida · VIctory…
             </span>
           </div>
-          <span className="inline-flex items-center gap-1 font-telemetry text-xs text-[#8B97AF]">
+          <span className="inline-flex items-center gap-1 font-telemetry text-xs text-[#C8AFC0]">
             <span>{showArchived ? 'Hide' : 'Show'}</span>
             {showArchived ? (
               <ChevronUp className="h-4 w-4" />
@@ -833,7 +835,7 @@ export function Leaderboard({
         </button>
 
         {showArchived && (
-          <div className="space-y-2.5 border-t border-white/[0.06] p-4">
+          <div className="space-y-2.5 border-t border-white/[0.08] p-4">
             {filteredAndSorted.dmca.map((b) => renderRowCard(b, null))}
           </div>
         )}

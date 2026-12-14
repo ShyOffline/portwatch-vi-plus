@@ -118,26 +118,26 @@ export function SubmitModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="submit-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a10]/80 p-4 backdrop-blur-md"
       onClick={onClose}
     >
       <div
-        className="telemetry-card animate-drawer max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl p-5 sm:p-6"
+        className="rs-card-indigo animate-drawer max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[28px] p-5 sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#00F0FF]/30 bg-[#00F0FF]/12">
-              <FlaskConical className="h-4 w-4 text-[#00F0FF]" />
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#FFB2C6]/35 bg-[#FFB2C6]/14">
+              <FlaskConical className="h-4 w-4 text-[#FFB2C6]" />
             </div>
             <div>
               <h2
                 id="submit-modal-title"
-                className="font-display text-lg font-bold text-[#F1F5FB]"
+                className="font-artdeco text-2xl font-extrabold text-[#FFF9CB]"
               >
                 Submit Community Lab Report
               </h2>
-              <p className="text-xs text-[#8B97AF]">
+              <p className="text-xs text-[#A6A5BD]">
                 Logs a 3D in-game telemetry sample and updates live build metrics locally.
               </p>
             </div>
@@ -147,7 +147,7 @@ export function SubmitModal({
             type="button"
             aria-label="Close modal"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#7D89A1] hover:bg-white/[0.06] hover:text-white"
+            className="rounded-full p-1.5 text-[#A6A5BD] transition-colors hover:bg-white/[0.08] hover:text-[#FFF9CB]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -155,7 +155,7 @@ export function SubmitModal({
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {error && (
-            <div className="rounded-lg border border-[#FF2A85]/40 bg-[#FF2A85]/12 px-3 py-2 text-xs text-[#FF8CB9]">
+            <div className="rounded-2xl border border-[#F4717C]/45 bg-[#321532]/85 px-3.5 py-2.5 text-xs text-[#FFB2C6]">
               {error}
             </div>
           )}
@@ -165,7 +165,7 @@ export function SubmitModal({
             <div>
               <label
                 htmlFor="report-build-select"
-                className="block font-telemetry text-[11px] uppercase tracking-wider text-[#8B97AF]"
+                className="block font-telemetry text-[11px] uppercase tracking-wider text-[#A6A5BD]"
               >
                 Target Build
               </label>
@@ -173,10 +173,10 @@ export function SubmitModal({
                 id="report-build-select"
                 value={buildId}
                 onChange={(e) => setBuildId(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#0B0E15] px-3 py-2 text-xs text-[#F1F5FB] focus:border-[#00F0FF]/60 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-white/[0.12] bg-[#0c0d1b] px-3 py-2 text-xs text-[#F5F5F7] focus:border-[#FFB2C6]/70 focus:outline-none"
               >
                 {activeBuilds.map((b) => (
-                  <option key={b.id} value={b.id}>
+                  <option key={b.id} value={b.id} className="bg-[#111117] text-[#F5F5F7]">
                     {b.name} ({b.version})
                   </option>
                 ))}
@@ -186,7 +186,7 @@ export function SubmitModal({
             <div>
               <label
                 htmlFor="report-gpu-select"
-                className="block font-telemetry text-[11px] uppercase tracking-wider text-[#8B97AF]"
+                className="block font-telemetry text-[11px] uppercase tracking-wider text-[#A6A5BD]"
               >
                 Test GPU / APU
               </label>
@@ -194,10 +194,10 @@ export function SubmitModal({
                 id="report-gpu-select"
                 value={gpuName}
                 onChange={(e) => setGpuName(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#0B0E15] px-3 py-2 text-xs text-[#F1F5FB] focus:border-[#00F0FF]/60 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-white/[0.12] bg-[#0c0d1b] px-3 py-2 text-xs text-[#F5F5F7] focus:border-[#FFB2C6]/70 focus:outline-none"
               >
                 {GPU_PROFILES.map((g) => (
-                  <option key={g.id} value={g.name}>
+                  <option key={g.id} value={g.name} className="bg-[#111117] text-[#F5F5F7]">
                     {g.name}
                   </option>
                 ))}
@@ -210,7 +210,7 @@ export function SubmitModal({
             <div>
               <label
                 htmlFor="report-os-select"
-                className="block font-telemetry text-[11px] uppercase tracking-wider text-[#8B97AF]"
+                className="block font-telemetry text-[11px] uppercase tracking-wider text-[#A6A5BD]"
               >
                 OS Environment
               </label>
@@ -218,24 +218,24 @@ export function SubmitModal({
                 id="report-os-select"
                 value={os}
                 onChange={(e) => setOs(e.target.value as BenchmarkSubmission['os'])}
-                className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#0B0E15] px-3 py-2 text-xs text-[#F1F5FB] focus:border-[#00F0FF]/60 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-white/[0.12] bg-[#0c0d1b] px-3 py-2 text-xs text-[#F5F5F7] focus:border-[#FFB2C6]/70 focus:outline-none"
               >
-                <option value="Windows 11">Windows 11</option>
-                <option value="Linux (Proton/VKD3D)">Linux (Proton/VKD3D)</option>
-                <option value="SteamOS / Handheld">SteamOS / Handheld</option>
+                <option value="Windows 11" className="bg-[#111117]">Windows 11</option>
+                <option value="Linux (Proton/VKD3D)" className="bg-[#111117]">Linux (Proton/VKD3D)</option>
+                <option value="SteamOS / Handheld" className="bg-[#111117]">SteamOS / Handheld</option>
               </select>
             </div>
 
             <div>
-              <span className="block font-telemetry text-[11px] uppercase tracking-wider text-[#8B97AF]">
+              <span className="block font-telemetry text-[11px] uppercase tracking-wider text-[#A6A5BD]">
                 Ray Tracing
               </span>
-              <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg border border-white/[0.08] bg-[#0B0E15] p-1">
+              <div className="mt-1 grid grid-cols-2 gap-1 rounded-full border border-white/[0.1] bg-[#0c0d1b] p-1">
                 <button
                   type="button"
                   onClick={() => setRtEnabled(false)}
-                  className={`rounded py-1 font-telemetry text-xs ${
-                    !rtEnabled ? 'bg-[#192030] text-[#00F0FF]' : 'text-[#7D89A1]'
+                  className={`rounded-full py-1 font-telemetry text-xs font-semibold transition-colors ${
+                    !rtEnabled ? 'bg-[#FFB2C6] text-[#111117]' : 'text-[#A6A5BD]'
                   }`}
                 >
                   RT Off
@@ -243,8 +243,8 @@ export function SubmitModal({
                 <button
                   type="button"
                   onClick={() => setRtEnabled(true)}
-                  className={`rounded py-1 font-telemetry text-xs ${
-                    rtEnabled ? 'bg-[#FF2A85]/20 text-[#FF7AB4]' : 'text-[#7D89A1]'
+                  className={`rounded-full py-1 font-telemetry text-xs font-semibold transition-colors ${
+                    rtEnabled ? 'bg-[#FFC596] text-[#111117]' : 'text-[#A6A5BD]'
                   }`}
                 >
                   RT On
@@ -253,15 +253,15 @@ export function SubmitModal({
             </div>
 
             <div>
-              <span className="block font-telemetry text-[11px] uppercase tracking-wider text-[#8B97AF]">
+              <span className="block font-telemetry text-[11px] uppercase tracking-wider text-[#A6A5BD]">
                 Render Mode
               </span>
-              <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg border border-white/[0.08] bg-[#0B0E15] p-1">
+              <div className="mt-1 grid grid-cols-2 gap-1 rounded-full border border-white/[0.1] bg-[#0c0d1b] p-1">
                 <button
                   type="button"
                   onClick={() => setUpscaled(false)}
-                  className={`rounded py-1 font-telemetry text-xs ${
-                    !upscaled ? 'bg-[#192030] text-[#00F0FF]' : 'text-[#7D89A1]'
+                  className={`rounded-full py-1 font-telemetry text-xs font-semibold transition-colors ${
+                    !upscaled ? 'bg-[#FFF9CB] text-[#111117]' : 'text-[#A6A5BD]'
                   }`}
                 >
                   Native
@@ -269,8 +269,8 @@ export function SubmitModal({
                 <button
                   type="button"
                   onClick={() => setUpscaled(true)}
-                  className={`rounded py-1 font-telemetry text-xs ${
-                    upscaled ? 'bg-[#00F0FF]/18 text-[#00F0FF]' : 'text-[#7D89A1]'
+                  className={`rounded-full py-1 font-telemetry text-xs font-semibold transition-colors ${
+                    upscaled ? 'bg-[#EEFF99] text-[#111117]' : 'text-[#A6A5BD]'
                   }`}
                 >
                   FG / Up
@@ -284,7 +284,7 @@ export function SubmitModal({
             <div>
               <label
                 htmlFor="report-fps-avg"
-                className="block font-telemetry text-[11px] uppercase tracking-wider text-[#8B97AF]"
+                className="block font-telemetry text-[11px] uppercase tracking-wider text-[#A6A5BD]"
               >
                 3D Avg FPS
               </label>
@@ -296,14 +296,14 @@ export function SubmitModal({
                 required
                 value={fps3dAvg}
                 onChange={(e) => setFps3dAvg(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#0B0E15] px-3 py-2 font-telemetry text-xs text-[#F1F5FB] focus:border-[#00F0FF]/60 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-white/[0.12] bg-[#0c0d1b] px-3 py-2 font-telemetry text-xs text-[#FFF9CB] focus:border-[#FFB2C6]/70 focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="report-fps-low"
-                className="block font-telemetry text-[11px] uppercase tracking-wider text-[#8B97AF]"
+                className="block font-telemetry text-[11px] uppercase tracking-wider text-[#A6A5BD]"
               >
                 3D 1% Low
               </label>
@@ -315,14 +315,14 @@ export function SubmitModal({
                 required
                 value={fps3dLow}
                 onChange={(e) => setFps3dLow(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#0B0E15] px-3 py-2 font-telemetry text-xs text-[#F1F5FB] focus:border-[#00F0FF]/60 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-white/[0.12] bg-[#0c0d1b] px-3 py-2 font-telemetry text-xs text-[#FFB2C6] focus:border-[#FFB2C6]/70 focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="report-vram"
-                className="block font-telemetry text-[11px] uppercase tracking-wider text-[#8B97AF]"
+                className="block font-telemetry text-[11px] uppercase tracking-wider text-[#A6A5BD]"
               >
                 VRAM (GB)
               </label>
@@ -335,14 +335,14 @@ export function SubmitModal({
                 required
                 value={vramGb}
                 onChange={(e) => setVramGb(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#0B0E15] px-3 py-2 font-telemetry text-xs text-[#F1F5FB] focus:border-[#00F0FF]/60 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-white/[0.12] bg-[#0c0d1b] px-3 py-2 font-telemetry text-xs text-[#F5F5F7] focus:border-[#FFB2C6]/70 focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="report-crash-mins"
-                className="block font-telemetry text-[11px] uppercase tracking-wider text-[#8B97AF]"
+                className="block font-telemetry text-[11px] uppercase tracking-wider text-[#A6A5BD]"
               >
                 Crash-Free (m)
               </label>
@@ -354,14 +354,14 @@ export function SubmitModal({
                 required
                 value={crashFreeMins}
                 onChange={(e) => setCrashFreeMins(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#0B0E15] px-3 py-2 font-telemetry text-xs text-[#F1F5FB] focus:border-[#00F0FF]/60 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-white/[0.12] bg-[#0c0d1b] px-3 py-2 font-telemetry text-xs text-[#F5F5F7] focus:border-[#FFB2C6]/70 focus:outline-none"
               />
             </div>
           </div>
 
           {/* Milestone Checkboxes */}
           <div>
-            <span className="block font-telemetry text-[11px] uppercase tracking-wider text-[#8B97AF]">
+            <span className="block font-telemetry text-[11px] uppercase tracking-wider text-[#A6A5BD]">
               Verified Session Milestones
             </span>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -372,15 +372,15 @@ export function SubmitModal({
                     key={m.key}
                     type="button"
                     onClick={() => toggleMilestone(m.key)}
-                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors ${
+                    className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left text-xs transition-colors ${
                       checked
-                        ? 'border-[#00F0FF]/40 bg-[#00F0FF]/10 text-[#E8EDF5]'
-                        : 'border-white/[0.08] bg-[#0B0E15] text-[#7D89A1]'
+                        ? 'border-[#FFB2C6]/45 bg-[#FFB2C6]/12 text-[#FFF9CB]'
+                        : 'border-white/[0.09] bg-[#0c0d1b] text-[#8A89A6]'
                     }`}
                   >
                     <CheckCircle2
                       className={`h-3.5 w-3.5 shrink-0 ${
-                        checked ? 'text-[#00F0FF]' : 'text-[#4B556B]'
+                        checked ? 'text-[#FFB2C6]' : 'text-[#4f4d6d]'
                       }`}
                     />
                     <span className="leading-tight">{m.label}</span>
@@ -394,7 +394,7 @@ export function SubmitModal({
           <div>
             <label
               htmlFor="report-notes"
-              className="block font-telemetry text-[11px] uppercase tracking-wider text-[#8B97AF]"
+              className="block font-telemetry text-[11px] uppercase tracking-wider text-[#A6A5BD]"
             >
               Driver / Anomaly Notes (Optional)
             </label>
@@ -404,7 +404,7 @@ export function SubmitModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g., Mesa 26.3.1, zero shader stutters after 10m cache warm-up..."
-              className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#0B0E15] px-3 py-2 text-xs text-[#F1F5FB] placeholder-[#5F6B82] focus:border-[#00F0FF]/60 focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-white/[0.12] bg-[#0c0d1b] px-3 py-2 text-xs text-[#F5F5F7] placeholder-[#6f6d8c] focus:border-[#FFB2C6]/70 focus:outline-none"
             />
           </div>
 
@@ -413,14 +413,14 @@ export function SubmitModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-white/[0.1] bg-[#141824] px-4 py-2 text-xs font-semibold text-[#C4CFE2] hover:bg-[#1B2030]"
+              className="rs-pill-outline px-4 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               id="submit-lab-report-confirm-btn"
               type="submit"
-              className="rounded-lg bg-[#00F0FF] px-4 py-2 text-xs font-semibold text-[#0A0B0F] transition-colors hover:bg-[#3AF4FF]"
+              className="rs-pill-pink px-5 py-2 text-xs font-bold"
             >
               Record Benchmark Sample
             </button>

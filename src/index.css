@@ -1,46 +1,54 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-display: "Barlow Condensed", "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 :root {
   color-scheme: dark;
-  --bg-obsidian: #08090E;
-  --bg-card: #10131C;
-  --bg-inset: #0B0E16;
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --text-primary: #F0F4FA;
-  --text-secondary: #929EB6;
-  --text-muted: #5F6B84;
-  --accent-amber: #FF9E44;
-  --accent-coral: #FF3D7F;
-  --accent-cyan: #00F0FF;
-  --accent-emerald: #10E3B4;
+  --rs-canvas: #111117;
+  --rs-indigo-deep: #0c0d1b;
+  --rs-indigo: #18182d;
+  --rs-indigo-elevated: #252644;
+  --rs-cream: #fff9cb;
+  --rs-pink: #ffb2c6;
+  --rs-pink-hot: #e963c7;
+  --rs-coral: #f4717c;
+  --rs-peach: #ffc596;
+  --rs-gold: #ffdf80;
+  --rs-lime: #eeff99;
+  --rs-lilac: #b1a1e8;
+  --rs-aqua: #89f5e3;
+  --rs-text: #f5f5f7;
+  --rs-muted: #a6a5bd;
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--bg-obsidian);
+  background-color: var(--rs-canvas);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   font-family: var(--font-sans);
-  background-color: var(--bg-obsidian);
-  color: var(--text-primary);
-  background-image:
-    radial-gradient(960px 420px at 14% -6%, rgba(255, 61, 127, 0.075), transparent 60%),
-    radial-gradient(960px 420px at 88% -4%, rgba(0, 240, 255, 0.075), transparent 60%);
-  background-attachment: fixed;
+  background-color: var(--rs-canvas);
+  color: var(--rs-text);
 }
 
+/* Rockstar GTA VI Art Deco Condensed Display */
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.028em;
+  letter-spacing: 0.015em;
+}
+
+.font-artdeco {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  line-height: 0.96;
 }
 
 .font-telemetry {
@@ -48,57 +56,149 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Brushed glass-carbon card surfaces */
-.telemetry-card {
-  background: linear-gradient(180deg, rgba(21, 25, 38, 0.88) 0%, rgba(14, 17, 26, 0.96) 100%);
-  border: 1px solid var(--border-hairline);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.055),
-    0 20px 44px -26px rgba(0, 0, 0, 0.88);
+/* Signature Rockstar Top Sunset Announcement Ribbon */
+@keyframes sunsetCycle {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
 }
 
-.telemetry-glass {
-  background: rgba(12, 15, 24, 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 24px 60px -24px rgba(0, 0, 0, 0.85);
+.rs-sunset-ribbon {
+  background: linear-gradient(
+    90deg,
+    #8888cc 0%,
+    #cf77bc 24%,
+    #f8998f 50%,
+    #ffc596 72%,
+    #cf77bc 100%
+  );
+  background-size: 220% 100%;
+  animation: sunsetCycle 16s ease-in-out infinite;
+}
+
+/* Authentic Rockstar 189-degree Tonal Dark Cards */
+.telemetry-card,
+.rs-card-indigo {
+  background: linear-gradient(189deg, #1f1f38 0.55%, #18182d 30.38%, #111222 65.19%, #0c0d1b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 22px 48px -28px rgba(0, 0, 0, 0.85);
+}
+
+.rs-card-plum {
+  background: linear-gradient(189deg, #2d1f36 0.55%, #1e1728 30.38%, #16111f 65.19%, #0f0c1a 100%);
+  border: 1px solid rgba(255, 178, 198, 0.16);
+  box-shadow: 0 24px 54px -26px rgba(0, 0, 0, 0.9);
+}
+
+.rs-card-cobalt {
+  background: linear-gradient(189deg, #142242 0.55%, #161733 30.38%, #111126 65.19%, #0d0c1a 100%);
+  border: 1px solid rgba(137, 245, 227, 0.14);
+  box-shadow: 0 22px 48px -28px rgba(0, 0, 0, 0.85);
+}
+
+.rs-card-rose {
+  background: linear-gradient(189deg, #321532 0.55%, #251229 30.38%, #1b0e1e 65.19%, #110b18 100%);
+  border: 1px solid rgba(244, 113, 124, 0.2);
+  box-shadow: 0 22px 48px -28px rgba(0, 0, 0, 0.85);
+}
+
+.rs-card-evergreen {
+  background: linear-gradient(189deg, #142e25 0.55%, #0f1e1d 30.38%, #0d1516 65.19%, #071012 100%);
+  border: 1px solid rgba(153, 255, 170, 0.14);
 }
 
 .telemetry-panel-inset {
-  background-color: rgba(9, 11, 18, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.065);
+  background-color: rgba(12, 13, 27, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-/* Signature PortWatch VI+ Vice Dusk progress tracks (amber -> coral -> electric cyan) */
-.vice-bar-fill {
-  background: linear-gradient(90deg, #FF9E44 0%, #FF3D7F 48%, #00F0FF 100%);
+.telemetry-glass {
+  background: rgba(17, 17, 29, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.vice-bar-fill-silver {
-  background: linear-gradient(90deg, #38BDF8 0%, #00F0FF 100%);
+/* Signature Rockstar GTA VI Progress Bars */
+.rs-sunset-bar {
+  background: linear-gradient(90deg, #ffdf80 0%, #f4717c 50%, #e963c7 100%);
 }
 
-.vice-bar-fill-amber {
-  background: linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%);
+.rs-aqua-bar {
+  background: linear-gradient(90deg, #99ffaa 0%, #89f5e3 50%, #799fec 100%);
 }
 
-.vice-bar-fill-dmca {
-  background: linear-gradient(90deg, #FF3D7F 0%, #FB7185 100%);
+.rs-peach-bar {
+  background: linear-gradient(90deg, #ffdf80 0%, #ffc596 55%, #f5899b 100%);
 }
 
+.rs-rose-bar {
+  background: linear-gradient(90deg, #f4717c 0%, #e963c7 100%);
+}
+
+/* Rockstar Signature Pastel Full-Pill Buttons */
+.rs-pill-pink {
+  background-color: #ffb2c6;
+  color: #111117;
+  border-radius: 1000px;
+  transition: background-color 180ms ease, transform 150ms ease;
+}
+.rs-pill-pink:hover {
+  background-color: #fff9cb;
+}
+
+.rs-pill-lime {
+  background-color: #eeff99;
+  color: #111117;
+  border-radius: 1000px;
+  transition: background-color 180ms ease, transform 150ms ease;
+}
+.rs-pill-lime:hover {
+  background-color: #fff9cb;
+}
+
+.rs-pill-peach {
+  background-color: #ffc596;
+  color: #111117;
+  border-radius: 1000px;
+  transition: background-color 180ms ease, transform 150ms ease;
+}
+.rs-pill-peach:hover {
+  background-color: #fff9cb;
+}
+
+.rs-pill-outline {
+  background-color: rgba(255, 255, 255, 0.04);
+  color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 1000px;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+.rs-pill-outline:hover {
+  border-color: #fff9cb;
+  color: #fff9cb;
+  background-color: rgba(255, 249, 203, 0.07);
+}
+
+/* Rockstar Editorial Card Hover Lift + Soft Ring */
 .podium-card {
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, box-shadow 200ms ease;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease, border-color 220ms ease;
+}
+.podium-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 178, 198, 0.38);
+  box-shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.92), 0 0 0 3px rgba(255, 178, 198, 0.12);
 }
 
-.podium-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 26px 52px -24px rgba(0, 0, 0, 0.92);
+/* Rockstar "Vice City, USA." Editorial Story Highlight */
+.rs-story-gradient {
+  background: linear-gradient(90deg, #ffdf80 0%, #f4717c 52%, #e963c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 ::-webkit-scrollbar {
@@ -107,16 +207,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #08090E;
+  background: #111117;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1E2436;
+  background: #2f2e52;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #303A54;
+  background: #4e4a7b;
 }
 
 @keyframes subtleSlideDown {
