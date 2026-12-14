@@ -183,14 +183,171 @@ body {
   background-color: rgba(255, 249, 203, 0.07);
 }
 
-/* Rockstar Editorial Card Hover Lift + Soft Ring */
+/* Perspective wrapper so each podium card tilts in true 3D space */
+.rs-podium-slot {
+  perspective: 1100px;
+}
+
+/* Rockstar Editorial Card: 3D slab with cursor-driven tilt */
 .podium-card {
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease, border-color 220ms ease;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --base-ry: 0deg;
+  --base-rx: 2deg;
+  --lift: 0px;
+  transform: rotateY(calc(var(--base-ry) + var(--tilt-y))) rotateX(calc(var(--base-rx) + var(--tilt-x))) translateZ(var(--lift));
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 260ms ease, border-color 260ms ease;
+  /* Stacked edge layers give the card physical 3D slab thickness */
+  box-shadow:
+    0 1px 0 #2e2c48,
+    0 2px 0 #26243d,
+    0 3px 0 #201e34,
+    0 4px 0 #1a192c,
+    0 5px 0 #151424,
+    0 6px 0 #11101d,
+    0 7px 0 #0c0b15,
+    0 30px 54px -16px rgba(0, 0, 0, 0.96);
+}
+@media (min-width: 768px) {
+  .podium-card-left {
+    --base-ry: 7deg;
+    --base-rx: 2deg;
+  }
+  .podium-card-right {
+    --base-ry: -7deg;
+    --base-rx: 2deg;
+  }
 }
 .podium-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 178, 198, 0.38);
-  box-shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.92), 0 0 0 3px rgba(255, 178, 198, 0.12);
+  --lift: 28px;
+  transition: transform 90ms linear, box-shadow 260ms ease, border-color 260ms ease;
+  border-color: rgba(255, 178, 198, 0.48);
+  box-shadow:
+    0 1px 0 #333050,
+    0 2px 0 #2a2844,
+    0 3px 0 #232139,
+    0 4px 0 #1d1b30,
+    0 5px 0 #171628,
+    0 6px 0 #121120,
+    0 7px 0 #0e0d19,
+    0 8px 0 #0a0913,
+    0 46px 76px -18px rgba(0, 0, 0, 0.98),
+    0 0 0 2px rgba(255, 178, 198, 0.16);
+}
+.podium-card-champion {
+  box-shadow:
+    0 1px 0 #483354,
+    0 2px 0 #3c2a47,
+    0 3px 0 #32233c,
+    0 4px 0 #291d32,
+    0 5px 0 #211728,
+    0 6px 0 #1a1220,
+    0 7px 0 #130d18,
+    0 8px 0 #0d0911,
+    0 36px 64px -16px rgba(0, 0, 0, 0.96),
+    0 0 46px -8px rgba(255, 178, 198, 0.42);
+}
+.podium-card-champion:hover {
+  box-shadow:
+    0 1px 0 #523960,
+    0 2px 0 #453052,
+    0 3px 0 #392745,
+    0 4px 0 #2f2039,
+    0 5px 0 #261a2f,
+    0 6px 0 #1e1426,
+    0 7px 0 #170f1e,
+    0 8px 0 #110b16,
+    0 9px 0 #0c0710,
+    0 50px 84px -18px rgba(0, 0, 0, 0.99),
+    0 0 64px -6px rgba(255, 178, 198, 0.62);
+}
+.podium-card-glare {
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 0%),
+    rgba(255, 249, 203, 0.2) 0%,
+    rgba(255, 178, 198, 0.08) 30%,
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+.podium-card:hover .podium-card-glare {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .podium-card,
+  .podium-card:hover {
+    --tilt-x: 0deg !important;
+    --tilt-y: 0deg !important;
+    --base-ry: 0deg !important;
+    --base-rx: 0deg !important;
+    --lift: 0px;
+    transition: none;
+  }
+}
+
+/* Perspective 3D showroom floor grid receding into depth */
+.rs-podium-floor {
+  background-image:
+    linear-gradient(rgba(255, 178, 198, 0.24) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(137, 245, 227, 0.16) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center bottom;
+  transform: perspective(460px) rotateX(68deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 42%, transparent 96%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 42%, transparent 96%);
+}
+
+/* Volumetric overhead showroom spotlight cones (feathered conic shafts, no hard edges) */
+.rs-spotlight-cone-gold {
+  background: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 0deg,
+    transparent 148deg,
+    rgba(255, 178, 198, 0.08) 160deg,
+    rgba(255, 223, 128, 0.2) 174deg,
+    rgba(255, 249, 203, 0.24) 180deg,
+    rgba(255, 223, 128, 0.2) 186deg,
+    rgba(255, 178, 198, 0.08) 200deg,
+    transparent 212deg,
+    transparent 360deg
+  );
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.5) 58%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.5) 58%, transparent 100%);
+  filter: blur(14px);
+}
+.rs-spotlight-cone-silver {
+  background: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 0deg,
+    transparent 154deg,
+    rgba(177, 161, 232, 0.16) 174deg,
+    rgba(217, 209, 246, 0.18) 180deg,
+    rgba(177, 161, 232, 0.16) 186deg,
+    transparent 206deg,
+    transparent 360deg
+  );
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 58%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 58%, transparent 100%);
+  filter: blur(16px);
+}
+.rs-spotlight-cone-aqua {
+  background: conic-gradient(
+    from 180deg at 50% 0%,
+    transparent 0deg,
+    transparent 154deg,
+    rgba(137, 245, 227, 0.15) 174deg,
+    rgba(184, 255, 243, 0.17) 180deg,
+    rgba(137, 245, 227, 0.15) 186deg,
+    transparent 206deg,
+    transparent 360deg
+  );
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 58%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 58%, transparent 100%);
+  filter: blur(16px);
 }
 
 /* Rockstar "Vice City, USA." Editorial Story Highlight */
@@ -204,93 +361,191 @@ body {
 /* Rockstar / GTA VI Architectural 3D Showroom Podium Stage */
 .rs-podium-stage {
   background:
-    radial-gradient(ellipse 56% 52% at 50% 6%, rgba(255, 178, 198, 0.16) 0%, rgba(233, 99, 199, 0.06) 36%, transparent 72%),
-    radial-gradient(ellipse 40% 35% at 18% 30%, rgba(177, 161, 232, 0.11) 0%, transparent 70%),
-    radial-gradient(ellipse 40% 35% at 82% 35%, rgba(137, 245, 227, 0.09) 0%, transparent 70%),
-    linear-gradient(180deg, #0b0b13 0%, #10101e 56%, #08080f 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 249, 203, 0.08), 0 32px 72px -34px rgba(0, 0, 0, 0.95);
+    radial-gradient(ellipse 58% 50% at 50% 4%, rgba(255, 178, 198, 0.2) 0%, rgba(233, 99, 199, 0.08) 38%, transparent 74%),
+    radial-gradient(ellipse 42% 38% at 16% 28%, rgba(177, 161, 232, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 42% 38% at 84% 32%, rgba(137, 245, 227, 0.12) 0%, transparent 70%),
+    linear-gradient(180deg, #090912 0%, #101020 52%, #090913 78%, #05050b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 249, 203, 0.12),
+    inset 0 -48px 72px -30px rgba(0, 0, 0, 0.9),
+    0 36px 80px -30px rgba(0, 0, 0, 0.98);
 }
 
+/* Brushed dark-anodized 3D cylinder bodies: core shadow, smooth specular roll, far-edge rim bounce */
 .rs-pedestal-body-gold {
-  background: linear-gradient(
-    90deg,
-    #110c19 0%,
-    #251a30 22%,
-    #352340 46%,
-    #21172c 74%,
-    #0e0a15 100%
-  );
-  box-shadow: 0 22px 44px -12px rgba(0, 0, 0, 0.92), inset 0 12px 24px -10px rgba(255, 178, 198, 0.18);
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.18) 20%, transparent 45%, rgba(0, 0, 0, 0.35) 100%),
+    linear-gradient(
+      90deg,
+      #06040b 0%,
+      #1a1126 11%,
+      #342244 23%,
+      #593c69 31%,
+      #7c5686 35%,
+      #50345e 40%,
+      #2d1d3b 54%,
+      #170f21 76%,
+      #2e1b35 90%,
+      #804664 96.5%,
+      #1a0f1f 100%
+    );
 }
 
 .rs-pedestal-body-silver {
-  background: linear-gradient(
-    90deg,
-    #0c0d1b 0%,
-    #1a1c34 24%,
-    #292b4c 48%,
-    #181930 76%,
-    #0a0b16 100%
-  );
-  box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.9), inset 0 10px 20px -10px rgba(177, 161, 232, 0.16);
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.18) 20%, transparent 45%, rgba(0, 0, 0, 0.35) 100%),
+    linear-gradient(
+      90deg,
+      #05050c 0%,
+      #14152a 11%,
+      #27294a 23%,
+      #464878 31%,
+      #686aa0 35%,
+      #3e406e 40%,
+      #222442 54%,
+      #111226 76%,
+      #242348 90%,
+      #6e65a8 96.5%,
+      #121226 100%
+    );
 }
 
 .rs-pedestal-body-aqua {
-  background: linear-gradient(
-    90deg,
-    #090e1c 0%,
-    #13203b 24%,
-    #1d3154 48%,
-    #111c33 76%,
-    #080c17 100%
-  );
-  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.9), inset 0 10px 20px -10px rgba(137, 245, 227, 0.16);
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.18) 20%, transparent 45%, rgba(0, 0, 0, 0.35) 100%),
+    linear-gradient(
+      90deg,
+      #04070e 0%,
+      #0e192e 11%,
+      #1a2f52 23%,
+      #2e5480 31%,
+      #487ba3 35%,
+      #284b73 40%,
+      #162a47 54%,
+      #0b1526 76%,
+      #133346 90%,
+      #3f8c8f 96.5%,
+      #0b1a24 100%
+    );
 }
 
+/* Top elliptical drum caps with thick metallic bevel & glowing neon edge */
 .rs-pedestal-top-gold {
-  background: radial-gradient(ellipse 75% 65% at 50% 42%, #402a49 0%, #241930 58%, #161020 100%);
+  background: radial-gradient(ellipse 76% 64% at 44% 38%, #583a66 0%, #2c1d3b 54%, #150e1f 100%);
+  border: 1px solid rgba(255, 249, 203, 0.35);
   box-shadow:
-    inset 0 1px 0 rgba(255, 249, 203, 0.3),
-    0 3px 0 0 #ffdf80,
-    0 4px 16px rgba(255, 178, 198, 0.45);
+    inset 0 2px 4px rgba(255, 249, 203, 0.35),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.72),
+    0 4px 0 0 #ffdf80,
+    0 6px 0 0 #c7748b,
+    0 10px 26px rgba(255, 178, 198, 0.55);
 }
 
 .rs-pedestal-top-silver {
-  background: radial-gradient(ellipse 75% 65% at 50% 42%, #323359 0%, #1d1e38 60%, #121326 100%);
+  background: radial-gradient(ellipse 76% 64% at 44% 38%, #47497a 0%, #232545 56%, #111226 100%);
+  border: 1px solid rgba(228, 226, 240, 0.32);
   box-shadow:
-    inset 0 1px 0 rgba(228, 226, 240, 0.28),
-    0 2.5px 0 0 #c9beff,
-    0 4px 14px rgba(177, 161, 232, 0.35);
+    inset 0 2px 4px rgba(235, 232, 255, 0.32),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.72),
+    0 3.5px 0 0 #c9beff,
+    0 5.5px 0 0 #6c61a8,
+    0 9px 22px rgba(177, 161, 232, 0.42);
 }
 
 .rs-pedestal-top-aqua {
-  background: radial-gradient(ellipse 75% 65% at 50% 42%, #1f395e 0%, #142442 60%, #0d1629 100%);
+  background: radial-gradient(ellipse 76% 64% at 44% 38%, #2e5682 0%, #172b4d 56%, #0b1426 100%);
+  border: 1px solid rgba(137, 245, 227, 0.34);
   box-shadow:
-    inset 0 1px 0 rgba(137, 245, 227, 0.3),
-    0 2.5px 0 0 #89f5e3,
-    0 4px 14px rgba(137, 245, 227, 0.3);
+    inset 0 2px 4px rgba(184, 255, 243, 0.32),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.72),
+    0 3.5px 0 0 #89f5e3,
+    0 5.5px 0 0 #3f878f,
+    0 9px 22px rgba(137, 245, 227, 0.38);
+}
+
+/* Bottom elliptical cylinder base cap that curves cleanly onto the showroom floor */
+.rs-pedestal-base-gold {
+  background: linear-gradient(90deg, #0b0712 0%, #3a264a 34%, #573a66 42%, #22162d 72%, #3a1f36 96%, #100916 100%);
+  box-shadow:
+    0 3px 0 0 rgba(255, 223, 128, 0.85),
+    0 8px 24px rgba(255, 178, 198, 0.45);
+}
+
+.rs-pedestal-base-silver {
+  background: linear-gradient(90deg, #080814 0%, #2a2c4f 34%, #444675 42%, #191a33 72%, #2f2a59 96%, #0b0b18 100%);
+  box-shadow:
+    0 2.5px 0 0 rgba(201, 190, 255, 0.78),
+    0 8px 22px rgba(177, 161, 232, 0.38);
+}
+
+.rs-pedestal-base-aqua {
+  background: linear-gradient(90deg, #060b16 0%, #1d355c 34%, #305782 42%, #101e36 72%, #1a4754 96%, #08121c 100%);
+  box-shadow:
+    0 2.5px 0 0 rgba(137, 245, 227, 0.78),
+    0 8px 22px rgba(137, 245, 227, 0.35);
+}
+
+/* Dark ambient occlusion shadow underneath each cylinder on the showroom floor */
+.rs-pedestal-floor-shadow {
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0, 0, 0, 0.96) 0%, rgba(0, 0, 0, 0.65) 48%, transparent 78%);
+  filter: blur(7px);
+}
+
+/* 3D Extruded metallic text shadow for pedestal rank numbers */
+.rs-plaque-3d-gold {
+  text-shadow:
+    0 1px 0 rgba(255, 249, 203, 0.35),
+    0 2px 0 #3a233d,
+    0 3px 0 #29172c,
+    0 4px 0 #1b0e1e,
+    0 10px 22px rgba(0, 0, 0, 0.85),
+    0 0 18px rgba(255, 223, 128, 0.32);
+}
+.rs-plaque-3d-silver {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 0 #2b2c4d,
+    0 3px 0 #1e1f38,
+    0 4px 0 #131426,
+    0 10px 20px rgba(0, 0, 0, 0.85),
+    0 0 16px rgba(177, 161, 232, 0.28);
+}
+.rs-plaque-3d-aqua {
+  text-shadow:
+    0 1px 0 rgba(184, 255, 243, 0.32),
+    0 2px 0 #19314d,
+    0 3px 0 #112238,
+    0 4px 0 #0a1524,
+    0 10px 20px rgba(0, 0, 0, 0.85),
+    0 0 16px rgba(137, 245, 227, 0.28);
 }
 
 .rs-podium-slot:hover .rs-pedestal-top-gold {
   box-shadow:
-    inset 0 1px 0 rgba(255, 249, 203, 0.45),
-    0 3px 0 0 #fff9cb,
-    0 6px 24px rgba(255, 178, 198, 0.72);
+    inset 0 2px 6px rgba(255, 249, 203, 0.5),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.72),
+    0 4px 0 0 #fff9cb,
+    0 6px 0 0 #ffb2c6,
+    0 12px 34px rgba(255, 178, 198, 0.82);
 }
 
 .rs-podium-slot:hover .rs-pedestal-top-silver {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 2.5px 0 0 #e4defc,
-    0 6px 20px rgba(177, 161, 232, 0.58);
+    inset 0 2px 6px rgba(255, 255, 255, 0.45),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.72),
+    0 3.5px 0 0 #e9e4ff,
+    0 5.5px 0 0 #b1a1e8,
+    0 12px 28px rgba(177, 161, 232, 0.65);
 }
 
 .rs-podium-slot:hover .rs-pedestal-top-aqua {
   box-shadow:
-    inset 0 1px 0 rgba(137, 245, 227, 0.45),
-    0 2.5px 0 0 #b8fff3,
-    0 6px 20px rgba(137, 245, 227, 0.55);
+    inset 0 2px 6px rgba(184, 255, 243, 0.48),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.72),
+    0 3.5px 0 0 #c4fff5,
+    0 5.5px 0 0 #89f5e3,
+    0 12px 28px rgba(137, 245, 227, 0.62);
 }
 
 ::-webkit-scrollbar {

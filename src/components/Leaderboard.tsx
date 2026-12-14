@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import type { MouseEvent as ReactMouseEvent } from 'react'
 import {
   AlertTriangle,
   Check,
@@ -154,6 +155,24 @@ export function Leaderboard({
   const expandedPodiumBuild =
     podiumBuilds.find((b) => b.id === expandedBuildId) ?? null
 
+  // 3D podium card tilt: writes CSS variables directly so mousemove never re-renders React
+  const handleCardTilt = (e: ReactMouseEvent<HTMLElement>) => {
+    const el = e.currentTarget
+    const rect = el.getBoundingClientRect()
+    const px = (e.clientX - rect.left) / rect.width - 0.5
+    const py = (e.clientY - rect.top) / rect.height - 0.5
+    el.style.setProperty('--tilt-x', `${(-py * 14).toFixed(2)}deg`)
+    el.style.setProperty('--tilt-y', `${(px * 16).toFixed(2)}deg`)
+    el.style.setProperty('--glare-x', `${((px + 0.5) * 100).toFixed(1)}%`)
+    el.style.setProperty('--glare-y', `${((py + 0.5) * 100).toFixed(1)}%`)
+  }
+
+  const resetCardTilt = (e: ReactMouseEvent<HTMLElement>) => {
+    const el = e.currentTarget
+    el.style.setProperty('--tilt-x', '0deg')
+    el.style.setProperty('--tilt-y', '0deg')
+  }
+
   const renderPodiumCard = (build: PortBuild, idx: number) => {
     const score = getBuildPlayabilityScore(build, rtMode)
     const eff = getEffectiveTelemetry(build, rtMode, upscaled)
@@ -175,11 +194,11 @@ export function Leaderboard({
           ? 'rs-peach-bar'
           : 'rs-aqua-bar'
 
-    // Classic stepped podium placement on desktop: #2 Left · #1 Center (Tallest) · #3 Right
+    // Classic stepped podium placement on desktop: #2 Left · #1 Center (Tallest + Forward) · #3 Right
     // On mobile (< md), stack in natural #1 -> #2 -> #3 order
     const slotOrderClass =
       idx === 0
-        ? 'order-1 md:order-2 z-20'
+        ? 'order-1 md:order-2 z-30 md:scale-[1.03]'
         : idx === 1
           ? 'order-2 md:order-1 z-10'
           : 'order-3 md:order-3 z-10'
@@ -193,27 +212,41 @@ export function Leaderboard({
 
     const pedestalBodyClass =
       idx === 0
-        ? 'rs-pedestal-body-gold h-[66px] md:h-[138px]'
+        ? 'rs-pedestal-body-gold h-[78px] md:h-[158px]'
         : idx === 1
-          ? 'rs-pedestal-body-silver h-[56px] md:h-[96px]'
-          : 'rs-pedestal-body-aqua h-[52px] md:h-[72px]'
+          ? 'rs-pedestal-body-silver h-[64px] md:h-[108px]'
+          : 'rs-pedestal-body-aqua h-[58px] md:h-[82px]'
 
-    const pedestalTrimGradient =
+    const pedestalBaseClass =
       idx === 0
-        ? 'from-[#FFDF80]/20 via-[#FFB2C6] to-[#E963C7]/20'
+        ? 'rs-pedestal-base-gold'
         : idx === 1
-          ? 'from-[#B1A1E8]/15 via-[#E4E2F0]/85 to-[#B1A1E8]/15'
-          : 'from-[#89F5E3]/15 via-[#89F5E3]/85 to-[#799FEC]/15'
+          ? 'rs-pedestal-base-silver'
+          : 'rs-pedestal-base-aqua'
+
+    const pedestalPlaque3dClass =
+      idx === 0
+        ? 'rs-plaque-3d-gold'
+        : idx === 1
+          ? 'rs-plaque-3d-silver'
+          : 'rs-plaque-3d-aqua'
+
+    const pedestalFloorGlowClass =
+      idx === 0
+        ? 'from-[#FFDF80]/30 via-[#FFB2C6]/22 to-transparent'
+        : idx === 1
+          ? 'from-[#B1A1E8]/24 via-[#B1A1E8]/10 to-transparent'
+          : 'from-[#89F5E3]/24 via-[#799FEC]/10 to-transparent'
 
     const pedestalRankLabel =
       idx === 0 ? 'CHAMPION' : idx === 1 ? 'RUNNER-UP' : '3RD PLACE'
 
     const pedestalNumColor =
       idx === 0
-        ? 'text-[#FFF9CB]/85'
+        ? 'text-[#FFF9CB]'
         : idx === 1
-          ? 'text-[#D9D1F6]/75'
-          : 'text-[#89F5E3]/75'
+          ? 'text-[#E6E0FA]'
+          : 'text-[#B2FFF1]'
 
     return (
       <div
@@ -228,16 +261,26 @@ export function Leaderboard({
           />
         )}
 
-        {/* Telemetry Card Seated Atop the Pedestal */}
+        {/* Telemetry Card Seated Atop the Pedestal (3D tilt toward cursor) */}
         <article
           id={`build-row-${build.id}`}
           onClick={() => onToggleExpand(build.id)}
+          onMouseMove={handleCardTilt}
+          onMouseLeave={resetCardTilt}
           className={`${cardSurface} podium-card relative z-20 -mb-2 flex w-full cursor-pointer flex-col justify-between overflow-hidden rounded-[22px] p-4 sm:p-5 ${
             idx === 0
-              ? 'border-[#FFB2C6]/35 shadow-[0_26px_58px_-20px_rgba(0,0,0,0.95),0_0_32px_-12px_rgba(255,178,198,0.3)]'
-              : ''
-          } ${isExpanded ? 'ring-2 ring-[#FFB2C6]/75' : ''}`}
+              ? 'podium-card-champion border-[#FFB2C6]/35'
+              : idx === 1
+                ? 'podium-card-left'
+                : 'podium-card-right'
+          } ${isExpanded ? 'outline-2 outline-offset-2 outline-[#FFB2C6]/75' : ''}`}
         >
+          {/* Cursor-following specular glare */}
+          <div
+            aria-hidden="true"
+            className="podium-card-glare pointer-events-none absolute inset-0 z-0"
+          />
+
           {/* Thin top Art Deco sunset hairline on #1 */}
           {idx === 0 && (
             <div
@@ -429,40 +472,51 @@ export function Leaderboard({
             idx === 0 ? 'w-[96%]' : 'w-[92%]'
           }`}
         >
-          {/* Elliptical Top Disc with Glowing Metallic/Neon Rim */}
+          {/* Elliptical Top Drum Cap with Double-Bevel Metallic/Neon Rim */}
           <div
-            className={`${pedestalTopClass} relative z-10 h-7 w-full rounded-[50%] transition-shadow duration-300`}
+            className={`${pedestalTopClass} relative z-20 h-11 w-full rounded-[50%] transition-shadow duration-300 sm:h-12`}
           >
-            {/* Soft dark contact shadow cast by the card onto the plinth */}
-            <div className="mx-auto mt-1 h-4 w-[78%] rounded-[50%] bg-black/55 blur-[4px]" />
+            {/* Inner recessed metallic ring on drum surface */}
+            <div className="mx-auto mt-1.5 h-7 w-[86%] rounded-[50%] border border-white/[0.12] bg-black/25 sm:h-8">
+              {/* Soft dark contact shadow cast by the floating 3D card onto the plinth */}
+              <div className="mx-auto mt-1 h-4 w-[82%] rounded-[50%] bg-black/70 blur-[5px]" />
+            </div>
           </div>
 
-          {/* Vertical Metallic Cylinder Column */}
+          {/* Vertical Brushed-Metal 3D Cylinder Column */}
           <div
-            className={`${pedestalBodyClass} relative -mt-3.5 flex w-full flex-col items-center justify-center overflow-hidden rounded-b-[16px] border-x border-white/[0.08] md:rounded-b-none`}
+            className={`${pedestalBodyClass} relative z-10 -mt-6 flex w-full flex-col items-center justify-center overflow-hidden border-x border-white/[0.08]`}
           >
-            {/* Secondary Glowing Rim Accent Line */}
-            <div
-              className={`absolute inset-x-0 top-3.5 h-[2px] bg-gradient-to-r ${pedestalTrimGradient} opacity-85`}
-            />
+            {/* Smooth Cylindrical Specular Highlight Band */}
+            <div className="pointer-events-none absolute inset-y-0 left-[29%] w-12 bg-gradient-to-r from-transparent via-white/[0.09] to-transparent blur-[2px]" />
 
-            {/* Subtle Vertical Cylindrical Highlight Band */}
-            <div className="pointer-events-none absolute inset-y-0 left-[24%] w-10 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
-
-            {/* Embossed Art Deco Rank Plaque */}
-            <div className="relative z-10 flex flex-col items-center pt-3.5 text-center leading-none">
+            {/* 3D Extruded Art Deco Rank Plaque */}
+            <div className="relative z-10 flex flex-col items-center pt-5 text-center leading-none">
               <span
-                className={`font-artdeco font-extrabold tracking-[0.06em] ${pedestalNumColor} ${
-                  idx === 0 ? 'text-4xl md:text-[54px]' : 'text-3xl md:text-[34px]'
+                className={`font-artdeco font-extrabold tracking-[0.06em] ${pedestalNumColor} ${pedestalPlaque3dClass} ${
+                  idx === 0 ? 'text-4xl md:text-[58px]' : 'text-3xl md:text-[38px]'
                 }`}
               >
                 0{idx + 1}
               </span>
-              <span className="mt-0.5 hidden font-telemetry text-[9px] font-semibold uppercase tracking-[0.26em] text-white/50 md:block">
+              <span className="mt-1 hidden font-telemetry text-[9px] font-bold uppercase tracking-[0.28em] text-white/65 md:block">
                 {pedestalRankLabel}
               </span>
             </div>
           </div>
+
+          {/* Curved Elliptical Bottom Cylinder Base Cap */}
+          <div
+            className={`${pedestalBaseClass} relative z-[5] -mt-4 h-9 w-full rounded-[50%] border-b border-white/15`}
+          />
+
+          {/* Ambient Occlusion Shadow Directly Under Cylinder Base */}
+          <div className="rs-pedestal-floor-shadow pointer-events-none relative z-[2] -mt-5 h-9 w-[112%] rounded-[50%]" />
+
+          {/* Neon Showroom Floor Reflection Puddle */}
+          <div
+            className={`pointer-events-none relative z-[1] -mt-6 h-10 w-[108%] rounded-[50%] bg-gradient-to-b ${pedestalFloorGlowClass} blur-xl`}
+          />
         </div>
       </div>
     )
@@ -822,95 +876,124 @@ export function Leaderboard({
       {/* VICE CITY ARCHITECTURAL 3D SHOWROOM PODIUM */}
       {showPodiumLayout && (
         <div className="space-y-4">
-          <div className="rs-podium-stage relative overflow-hidden rounded-[28px] px-4 pt-6 pb-5 sm:px-7 sm:pt-8 md:pb-0">
-            {/* Overhead Vice City Sunset Spotlight Beam */}
+          <div className="rs-podium-stage relative overflow-hidden rounded-[28px] px-4 pt-6 pb-7 sm:px-7 sm:pt-8 md:pb-10">
+            {/* Volumetric Overhead Showroom Spotlight Cones */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-1/2 h-64 w-[520px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#FFB2C6]/16 via-[#FFDF80]/7 to-transparent blur-3xl"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden"
+            >
+              {/* Center Champion Gold/Pink Volumetric Beam */}
+              <div className="rs-spotlight-cone-gold absolute top-0 left-1/2 h-full w-[380px] -translate-x-1/2 sm:w-[480px]" />
+              {/* Left Runner-Up Lilac Beam */}
+              <div className="rs-spotlight-cone-silver absolute top-0 left-[8%] hidden h-[360px] w-[280px] md:block" />
+              {/* Right 3rd Place Aqua Beam */}
+              <div className="rs-spotlight-cone-aqua absolute top-0 right-[8%] hidden h-[360px] w-[280px] md:block" />
+            </div>
+
+            {/* Subtle Back-Wall Showroom Horizon Seam (separates rear wall from 3D floor plane) */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-[126px] hidden h-px bg-gradient-to-r from-transparent via-white/15 to-transparent md:block"
             />
 
-            {/* Left Architectural Perspective Wing Wall (mirrors dark showroom reference) */}
+            {/* Receding 3D Perspective Showroom Floor Grid */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[175px] overflow-hidden md:h-[205px]"
+            >
+              <div className="rs-podium-floor absolute inset-x-[-20%] bottom-[-14px] h-[250px]" />
+              {/* Glossy showroom floor horizon mist */}
+              <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#090913] via-[#090913]/55 to-transparent" />
+            </div>
+
+            {/* Left Architectural Perspective Wing Wall (deep showroom side panels) */}
             <svg
               aria-hidden="true"
-              viewBox="0 0 180 500"
+              viewBox="0 0 210 540"
               preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-y-0 left-0 hidden h-full w-24 md:block lg:w-36"
+              className="pointer-events-none absolute inset-y-0 left-0 hidden h-full w-28 md:block lg:w-44"
             >
               <defs>
                 <linearGradient id="rsWingLeftOuter" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#1b1b30" stopOpacity="0.92" />
-                  <stop offset="100%" stopColor="#0f1020" stopOpacity="0.2" />
+                  <stop offset="0%" stopColor="#23233d" stopOpacity="0.96" />
+                  <stop offset="100%" stopColor="#0f1020" stopOpacity="0.35" />
                 </linearGradient>
-                <linearGradient id="rsWingLeftInner" x1="0%" y1="0%" x2="100%" y2="10%">
-                  <stop offset="0%" stopColor="#262542" stopOpacity="0.95" />
-                  <stop offset="65%" stopColor="#16162b" stopOpacity="0.88" />
-                  <stop offset="100%" stopColor="#0d0e1c" stopOpacity="0.65" />
+                <linearGradient id="rsWingLeftInner" x1="0%" y1="0%" x2="100%" y2="12%">
+                  <stop offset="0%" stopColor="#2b294c" stopOpacity="0.96" />
+                  <stop offset="55%" stopColor="#17172f" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="#0b0c18" stopOpacity="0.65" />
                 </linearGradient>
                 <linearGradient id="rsWingTrimL" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#FFB2C6" stopOpacity="0.5" />
-                  <stop offset="55%" stopColor="#B1A1E8" stopOpacity="0.2" />
+                  <stop offset="0%" stopColor="#FFB2C6" stopOpacity="0.72" />
+                  <stop offset="58%" stopColor="#B1A1E8" stopOpacity="0.28" />
                   <stop offset="100%" stopColor="#111117" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              {/* Outer double-slab edge */}
-              <polygon points="0,48 16,58 16,500 0,500" fill="url(#rsWingLeftOuter)" />
-              <line x1="16" y1="58" x2="16" y2="500" stroke="url(#rsWingTrimL)" strokeWidth="1.5" />
-              {/* Main angled wall receding inward */}
-              <polygon points="28,62 152,138 152,500 28,500" fill="url(#rsWingLeftInner)" />
-              <line x1="28" y1="62" x2="28" y2="500" stroke="url(#rsWingTrimL)" strokeWidth="1.5" />
-              <line x1="28" y1="62" x2="152" y2="138" stroke="rgba(255,249,203,0.16)" strokeWidth="1.2" />
+              {/* Outer double-slab architectural frame */}
+              <polygon points="0,34 20,48 20,540 0,540" fill="url(#rsWingLeftOuter)" />
+              <line x1="20" y1="48" x2="20" y2="540" stroke="url(#rsWingTrimL)" strokeWidth="2" />
+              {/* Main angled perspective wing wall receding toward vanishing point */}
+              <polygon points="34,54 184,154 184,418 34,540" fill="url(#rsWingLeftInner)" />
+              <line x1="34" y1="54" x2="34" y2="540" stroke="url(#rsWingTrimL)" strokeWidth="2" />
+              <line x1="34" y1="54" x2="184" y2="154" stroke="rgba(255,249,203,0.24)" strokeWidth="1.5" />
+              <line x1="34" y1="540" x2="184" y2="418" stroke="rgba(255,178,198,0.26)" strokeWidth="1.4" />
+              {/* Recessed glowing architectural strip */}
+              <line x1="94" y1="94" x2="94" y2="492" stroke="url(#rsWingTrimL)" strokeWidth="1.2" opacity="0.65" />
             </svg>
 
             {/* Right Architectural Perspective Wing Wall */}
             <svg
               aria-hidden="true"
-              viewBox="0 0 180 500"
+              viewBox="0 0 210 540"
               preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-24 md:block lg:w-36"
+              className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-28 md:block lg:w-44"
             >
               <defs>
                 <linearGradient id="rsWingRightOuter" x1="100%" y1="0%" x2="0%" y2="0%">
-                  <stop offset="0%" stopColor="#1b1b30" stopOpacity="0.92" />
-                  <stop offset="100%" stopColor="#0f1020" stopOpacity="0.2" />
+                  <stop offset="0%" stopColor="#23233d" stopOpacity="0.96" />
+                  <stop offset="100%" stopColor="#0f1020" stopOpacity="0.35" />
                 </linearGradient>
-                <linearGradient id="rsWingRightInner" x1="100%" y1="0%" x2="0%" y2="10%">
-                  <stop offset="0%" stopColor="#262542" stopOpacity="0.95" />
-                  <stop offset="65%" stopColor="#16162b" stopOpacity="0.88" />
-                  <stop offset="100%" stopColor="#0d0e1c" stopOpacity="0.65" />
+                <linearGradient id="rsWingRightInner" x1="100%" y1="0%" x2="0%" y2="12%">
+                  <stop offset="0%" stopColor="#2b294c" stopOpacity="0.96" />
+                  <stop offset="55%" stopColor="#17172f" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="#0b0c18" stopOpacity="0.65" />
                 </linearGradient>
                 <linearGradient id="rsWingTrimR" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#89F5E3" stopOpacity="0.45" />
-                  <stop offset="55%" stopColor="#B1A1E8" stopOpacity="0.2" />
+                  <stop offset="0%" stopColor="#89F5E3" stopOpacity="0.68" />
+                  <stop offset="58%" stopColor="#B1A1E8" stopOpacity="0.28" />
                   <stop offset="100%" stopColor="#111117" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              {/* Outer double-slab edge */}
-              <polygon points="180,48 164,58 164,500 180,500" fill="url(#rsWingRightOuter)" />
-              <line x1="164" y1="58" x2="164" y2="500" stroke="url(#rsWingTrimR)" strokeWidth="1.5" />
-              {/* Main angled wall receding inward */}
-              <polygon points="152,62 28,138 28,500 152,500" fill="url(#rsWingRightInner)" />
-              <line x1="152" y1="62" x2="152" y2="500" stroke="url(#rsWingTrimR)" strokeWidth="1.5" />
-              <line x1="152" y1="62" x2="28" y2="138" stroke="rgba(255,249,203,0.16)" strokeWidth="1.2" />
+              {/* Outer double-slab architectural frame */}
+              <polygon points="210,34 190,48 190,540 210,540" fill="url(#rsWingRightOuter)" />
+              <line x1="190" y1="48" x2="190" y2="540" stroke="url(#rsWingTrimR)" strokeWidth="2" />
+              {/* Main angled perspective wing wall receding toward vanishing point */}
+              <polygon points="176,54 26,154 26,418 176,540" fill="url(#rsWingRightInner)" />
+              <line x1="176" y1="54" x2="176" y2="540" stroke="url(#rsWingTrimR)" strokeWidth="2" />
+              <line x1="176" y1="54" x2="26" y2="154" stroke="rgba(255,249,203,0.24)" strokeWidth="1.5" />
+              <line x1="176" y1="540" x2="26" y2="418" stroke="rgba(137,245,227,0.24)" strokeWidth="1.4" />
+              {/* Recessed glowing architectural strip */}
+              <line x1="116" y1="94" x2="116" y2="492" stroke="url(#rsWingTrimR)" strokeWidth="1.2" opacity="0.65" />
             </svg>
 
             {/* Stage Top Eyebrow */}
-            <div className="relative z-10 mb-5 flex items-center justify-center gap-3 text-center">
-              <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#FFB2C6]/60 sm:w-14" />
-              <span className="font-telemetry text-[10px] font-bold uppercase tracking-[0.24em] text-[#FFF9CB]/80">
+            <div className="relative z-10 mb-6 flex items-center justify-center gap-3 text-center">
+              <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#FFB2C6]/65 sm:w-16" />
+              <span className="font-telemetry text-[10px] font-bold uppercase tracking-[0.24em] text-[#FFF9CB]/85">
                 Leonida Top 3 Podium · Live Standings
               </span>
-              <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#FFB2C6]/60 sm:w-14" />
+              <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#FFB2C6]/65 sm:w-16" />
             </div>
 
             {/* Stepped 3-Pedestal Stage Grid: #2 Left · #1 Center (Tallest) · #3 Right */}
-            <div className="relative z-10 mx-auto grid max-w-5xl grid-cols-1 items-end gap-6 md:grid-cols-3 md:gap-4 lg:gap-5">
+            <div className="relative z-10 mx-auto grid max-w-5xl grid-cols-1 items-end gap-7 md:grid-cols-3 md:gap-5 lg:gap-6">
               {podiumBuilds.map((b, idx) => renderPodiumCard(b, idx))}
             </div>
 
-            {/* Subtle Showroom Floor Horizon Reflection */}
+            {/* Foreground Showroom Edge Highlight */}
             <div
               aria-hidden="true"
-              className="pointer-events-none relative z-20 hidden h-[2px] w-full bg-gradient-to-r from-transparent via-[#FFB2C6]/45 to-transparent md:block"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[2px] bg-gradient-to-r from-transparent via-[#FFB2C6]/40 to-transparent"
             />
           </div>
 
