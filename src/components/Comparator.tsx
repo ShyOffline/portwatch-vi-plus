@@ -11,7 +11,7 @@ import {
 } from 'recharts'
 import {
   SCORE_WEIGHTS,
-  computePlayabilityScore,
+  getBuildPlayabilityScore,
   getEffectiveTelemetry,
 } from '../data/builds'
 import type { PortBuild, SubMetrics } from '../types/telemetry'
@@ -74,7 +74,7 @@ export function Comparator({
   })
 
   const bestScore = Math.max(
-    ...selectedBuilds.map((b) => computePlayabilityScore(b.subMetrics)),
+    ...selectedBuilds.map((b) => getBuildPlayabilityScore(b, rtOn)),
   )
   const best3dAvg = Math.max(
     ...selectedBuilds.map((b) => getEffectiveTelemetry(b, rtOn, upscaled).avgFps),
@@ -272,7 +272,7 @@ export function Comparator({
                 {
                   label: 'Highest Overall Score',
                   winner: selectedBuilds.find(
-                    (b) => computePlayabilityScore(b.subMetrics) === bestScore,
+                    (b) => getBuildPlayabilityScore(b, rtOn) === bestScore,
                   ),
                   value: `${bestScore.toFixed(1)} / 100`,
                   accent: 'text-[#00F0FF]',
@@ -380,7 +380,7 @@ export function Comparator({
                     Playability Score (0–100)
                   </td>
                   {selectedBuilds.map((b) => {
-                    const s = computePlayabilityScore(b.subMetrics)
+                    const s = getBuildPlayabilityScore(b, rtOn)
                     const isBest = s === bestScore
                     return (
                       <td
@@ -464,7 +464,7 @@ export function Comparator({
                         className={`rounded px-2 py-0.5 font-telemetry text-[11px] ${
                           b.saveSupport === 'Full Local Saves'
                             ? 'bg-[#10B981]/14 text-[#34D399]'
-                            : b.saveSupport === 'Quicksave Only'
+                            : b.saveSupport === 'Quicksave / Partial'
                               ? 'bg-[#F59E0B]/14 text-[#FBBF24]'
                               : 'bg-white/[0.06] text-[#8B97AF]'
                         }`}

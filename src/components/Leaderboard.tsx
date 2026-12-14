@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ExternalLink,
   Filter,
   GitCompareArrows,
   Search,
@@ -17,14 +18,10 @@ import {
 } from 'lucide-react'
 import {
   VERIFIED_TESTER_THRESHOLD,
-  computePlayabilityScore,
+  getBuildPlayabilityScore,
   getEffectiveTelemetry,
 } from '../data/builds'
-import type {
-  HardwareTag,
-  PortBuild,
-  SortOption,
-} from '../types/telemetry'
+import type { HardwareTag, PortBuild, SortOption } from '../types/telemetry'
 import { BuildDetailDrawer } from './BuildDetailDrawer'
 
 interface LeaderboardProps {
@@ -50,6 +47,11 @@ const HARDWARE_PILLS: { tag: HardwareTag; label: string }[] = [
   { tag: 'Linux', label: 'Linux (Proton/VKD3D)' },
   { tag: 'Handheld', label: 'Handhelds (Ally X / Legion Go)' },
 ]
+
+function formatStars(n: number): string {
+  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`
+  return String(n)
+}
 
 function MiniSparkline({ points, accent }: { points: number[]; accent: string }) {
   if (points.length < 2) return null
@@ -113,6 +115,8 @@ export function Leaderboard({
   const [selectedHardware, setSelectedHardware] = useState<HardwareTag[]>([])
   const [sortBy, setSortBy] = useState<SortOption>('score')
   const [filtersOpen, setFiltersOpen] = useState(true)
+  const [showAllQuarantined, setShowAllQuarantined] = useState(false)
+  const [showAllArchived, setShowAllArchived] = useState(false)
 
   const toggleHardwareTag = (tag: HardwareTag) => {
     setSelectedHardware((prev) =>
@@ -130,7 +134,7 @@ export function Leaderboard({
     const matches = builds.filter((b) => {
       if (q) {
         const hay =
-          `${b.name} ${b.architecture} ${b.maintainer} ${b.summary} ${b.version}`.toLowerCase()
+          `${b.name} ${b.repoSlug ?? ''} ${b.architecture} ${b.maintainer} ${b.summary}`.toLowerCase()
         if (!hay.includes(q)) return false
       }
       if (selectedHardware.length > 0) {
@@ -143,7 +147,8 @@ export function Leaderboard({
 
     const sortFn = (a: PortBuild, b: PortBuild) => {
       if (sortBy === 'score') {
-        return computePlayabilityScore(b.subMetrics) - computePlayabilityScore(a.subMetrics)
+        const diff = getBuildPlayabilityScore(b, rtOn) - getBuildPlayabilityScore(a, rtOn)
+        return diff !== 0 ? diff : b.testersCount - a.testersCount
       }
       if (sortBy === 'fps3d') {
         const ea = getEffectiveTelemetry(a, rtOn, upscaled)
@@ -167,8 +172,16 @@ export function Leaderboard({
     }
   }, [builds, search, selectedHardware, sortBy, rtOn, upscaled])
 
+  const visibleQuarantined = showAllQuarantined
+    ? filteredAndSorted.unverified
+    : filteredAndSorted.unverified.slice(0, 6)
+
+  const visibleArchived = showAllArchived
+    ? filteredAndSorted.dmca
+    : filteredAndSorted.dmca.slice(0, 6)
+
   const renderRow = (build: PortBuild, rankIndex: number | null) => {
-    const score = computePlayabilityScore(build.subMetrics)
+    const score = getBuildPlayabilityScore(build, rtOn)
     const eff = getEffectiveTelemetry(build, rtOn, upscaled)
     const isExpanded = expandedBuildId === build.id
     const isStarred = starredIds.has(build.id)
@@ -196,7 +209,7 @@ export function Leaderboard({
               onToggleExpand(build.id)
             }
           }}
-          className="grid cursor-pointer grid-cols-1 gap-3 px-4 py-3.5 sm:px-5 lg:grid-cols-[44px_minmax(220px,1.5fr)_136px_78px_138px_88px_108px_92px] lg:items-center lg:gap-3"
+          className="grid cursor-pointer grid-cols-1 gap-3 px-4 py-3.5 sm:px-5 lg:grid-cols-[40px_minmax(210px,1.5fr)_110px_64px_158px_80px_102px_88px] lg:items-center lg:gap-3"
         >
           {/* Rank / Tier Indicator */}
           <div className="flex items-center justify-between lg:justify-start">
@@ -214,11 +227,11 @@ export function Leaderboard({
               </span>
             ) : isUnverified ? (
               <span className="rounded border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-1.5 py-0.5 font-telemetry text-[10px] font-semibold text-[#FBBF24]">
-                UNV
+                EARLY
               </span>
             ) : (
               <span className="rounded border border-[#FF2A85]/30 bg-[#FF2A85]/10 px-1.5 py-0.5 font-telemetry text-[10px] font-semibold text-[#FF6AA8]">
-                RIP
+                {build.repoStatus === 'Retired' ? 'RET' : 'DMCA'}
               </span>
             )}
 
@@ -246,12 +259,34 @@ export function Leaderboard({
               >
                 {build.name}
               </span>
-              <span className="font-telemetry text-[11px] text-[#7D89A1]">
-                {build.version}
-              </span>
+              {build.repoUrl ? (
+                <a
+                  href={build.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1 font-telemetry text-[11px] text-[#7D89A1] hover:text-[#00F0FF]"
+                >
+                  <span className="max-w-[160px] truncate">{build.repoSlug}</span>
+                  <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                </a>
+              ) : build.repoSlug ? (
+                <span className="max-w-[160px] truncate font-telemetry text-[11px] text-[#6B778F]">
+                  {build.repoSlug}
+                </span>
+              ) : (
+                <span className="font-telemetry text-[10px] text-[#6B778F]">
+                  No public repo
+                </span>
+              )}
+              {build.githubStars != null && build.githubStars > 0 && (
+                <span className="rounded bg-white/[0.05] px-1.5 py-0.5 font-telemetry text-[10px] text-[#FBBF24]">
+                  ★ {formatStars(build.githubStars)}
+                </span>
+              )}
               {rtUnavailable && (
                 <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-telemetry text-[10px] text-[#94A0B8]">
-                  No RT (RT-Off shown)
+                  RT-Off shown
                 </span>
               )}
             </div>
@@ -290,10 +325,9 @@ export function Leaderboard({
                 {score.toFixed(1)}
               </span>
               <span className="font-telemetry text-[10px] text-[#6B778F]">
-                {isUnverified ? 'PROVISIONAL' : '/ 100'}
+                {isUnverified ? 'EARLY' : '/ 100'}
               </span>
             </div>
-            {/* 5-segment weighted indicator */}
             <div className="mt-1.5 flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-white/[0.06]">
               {[
                 build.subMetrics.bootMenus,
@@ -323,7 +357,7 @@ export function Leaderboard({
             </div>
           </div>
 
-          {/* 30d Sparkline */}
+          {/* Trend Sparkline */}
           <div className="hidden items-center lg:flex">
             <MiniSparkline
               points={build.history.map((h) => h.score)}
@@ -331,14 +365,14 @@ export function Leaderboard({
             />
           </div>
 
-          {/* 3D In-Game FPS vs 2D Menu FPS (Strictly Separated!) */}
+          {/* 3D In-Game FPS vs 2D Menu Status */}
           <div className="flex items-center justify-between gap-2 rounded-lg bg-[#0D1018] px-2.5 py-1.5 lg:block lg:bg-transparent lg:p-0">
-            <div className="flex items-baseline gap-1.5">
+            <div className="flex items-baseline gap-1.5 whitespace-nowrap">
               <span
                 className={`font-telemetry text-sm font-bold ${
-                  eff.avgFps >= 35
+                  eff.avgFps >= 26
                     ? 'text-[#00F0FF]'
-                    : eff.avgFps >= 20
+                    : eff.avgFps >= 15
                       ? 'text-[#E8EDF5]'
                       : 'text-[#FF6AA8]'
                 }`}
@@ -346,11 +380,11 @@ export function Leaderboard({
                 {eff.avgFps > 0 ? `${eff.avgFps} FPS` : '0 FPS'}
               </span>
               <span className="font-telemetry text-[10px] text-[#7D89A1]">
-                3D {eff.low1Pct > 0 ? `(${eff.low1Pct} 1%)` : ''}
+                {eff.low1Pct > 0 ? `(1%: ${eff.low1Pct})` : '3D'}
               </span>
             </div>
-            <div className="font-telemetry text-[11px] text-[#6B778F]">
-              2D Menu: {build.telemetry.menu2d.avgFps} FPS
+            <div className="whitespace-nowrap font-telemetry text-[11px] text-[#6B778F]">
+              2D Menu: {build.telemetry.menu2d.avgFps > 0 ? `${build.telemetry.menu2d.avgFps} FPS` : 'Boot'}
             </div>
           </div>
 
@@ -371,14 +405,14 @@ export function Leaderboard({
               {eff.vramGb > 0 ? `${eff.vramGb.toFixed(1)} GB` : '—'}
             </span>
             <div className="hidden font-telemetry text-[10px] text-[#6B778F] lg:block">
-              {rtOn && eff.rtSupported ? 'RT GI' : 'Raster'}
+              {rtOn && eff.rtSupported ? 'RT On' : 'RT Off'}
             </div>
           </div>
 
           {/* Testers / Last Updated */}
           <div className="hidden lg:block">
             <div className="font-telemetry text-xs text-[#C4CFE2]">
-              {build.testersCount}{' '}
+              {build.testersCount.toLocaleString()}{' '}
               <span className="text-[10px] text-[#6B778F]">testers</span>
             </div>
             <div className="font-telemetry text-[10px] text-[#6B778F]">
@@ -449,6 +483,7 @@ export function Leaderboard({
           <BuildDetailDrawer
             build={build}
             allBuilds={builds}
+            rtOn={rtOn}
             isStarred={isStarred}
             isCompared={isCompared}
             compareFull={compareIds.length >= 3}
@@ -510,7 +545,7 @@ export function Leaderboard({
                     : 'text-[#7D89A1] hover:text-[#D5DFEF]'
                 }`}
               >
-                Native
+                Native Lab
               </button>
               <button
                 id="toggle-render-upscaled"
@@ -523,7 +558,7 @@ export function Leaderboard({
                 }`}
               >
                 <Sparkles className="h-3 w-3" />
-                <span>Upscaled / FG</span>
+                <span>Upscaled / FG Est.</span>
               </button>
             </div>
 
@@ -552,7 +587,7 @@ export function Leaderboard({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search builds, Rust, DX12..."
+                placeholder="Search vodka, LarpCity, MiniXS..."
                 className="w-full rounded-lg border border-white/[0.09] bg-[#0B0E15] py-1.5 pr-8 pl-8 text-xs text-[#E8EDF5] placeholder-[#5F6B82] focus:border-[#00F0FF]/50 focus:outline-none"
               />
               {search && (
@@ -576,10 +611,10 @@ export function Leaderboard({
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
                 className="w-full appearance-none rounded-lg border border-white/[0.09] bg-[#0B0E15] py-1.5 pr-7 pl-8 text-xs font-medium text-[#D5DFEF] focus:border-[#00F0FF]/50 focus:outline-none sm:w-auto"
               >
-                <option value="score">Sort: Overall Score</option>
+                <option value="score">Sort: Lab Score</option>
                 <option value="fps3d">Sort: 3D In-Game FPS</option>
                 <option value="vram">Sort: Lowest VRAM</option>
-                <option value="updated">Sort: Most Recently Updated</option>
+                <option value="updated">Sort: Most Recently Pushed</option>
               </select>
             </div>
           </div>
@@ -633,23 +668,23 @@ export function Leaderboard({
               The Race — Lab Verified Leaderboard
             </h2>
             <span className="rounded bg-[#00F0FF]/12 px-2 py-0.5 font-telemetry text-[11px] font-semibold text-[#00F0FF]">
-              {filteredAndSorted.verified.length} builds
+              {filteredAndSorted.verified.length} active
             </span>
           </div>
           <p className="font-telemetry text-[11px] text-[#8B97AF]">
-            Requires ≥{VERIFIED_TESTER_THRESHOLD} independent testers &amp; replicated 3D telemetry · Click any row to inspect
+            Active public builds with ≥{VERIFIED_TESTER_THRESHOLD} independent PortWatch Lab testers · Click row for splits
           </p>
         </div>
 
         {/* Desktop Column Headers */}
-        <div className="hidden grid-cols-[44px_minmax(220px,1.5fr)_136px_78px_138px_88px_108px_92px] items-center gap-3 border-b border-white/[0.06] bg-[#0E1119] px-5 py-2 font-telemetry text-[10px] font-semibold uppercase tracking-wider text-[#6B778F] lg:grid">
+        <div className="hidden grid-cols-[40px_minmax(210px,1.5fr)_110px_64px_158px_80px_102px_88px] items-center gap-3 border-b border-white/[0.06] bg-[#0E1119] px-5 py-2 font-telemetry text-[10px] font-semibold uppercase tracking-wider text-[#6B778F] lg:grid">
           <span>Rank</span>
-          <span>Project &amp; Architecture</span>
-          <span>Score (0–100)</span>
-          <span>30d Trend</span>
-          <span>3D FPS / 2D Menu</span>
+          <span>Project &amp; GitHub Repo</span>
+          <span>Lab Score</span>
+          <span>Trend</span>
+          <span>3D Lab FPS / 2D</span>
           <span>VRAM</span>
-          <span>Samples</span>
+          <span>Testers</span>
           <span className="text-right">Actions</span>
         </div>
 
@@ -664,24 +699,39 @@ export function Leaderboard({
         )}
       </div>
 
-      {/* TIER 2: UNVERIFIED / SELF-REPORTED QUARANTINE */}
+      {/* TIER 2: UNVERIFIED / EARLY TESTING QUARANTINE */}
       <div className="telemetry-card overflow-hidden rounded-2xl border-[#F59E0B]/20">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F59E0B]/15 bg-[#191611] px-4 py-3 sm:px-5">
           <div className="flex items-center gap-2.5">
             <AlertTriangle className="h-4 w-4 text-[#F59E0B]" />
             <h3 className="font-display text-sm font-bold text-[#FDE68A]">
-              Quarantined — Unverified &amp; Self-Reported Claims
+              Quarantined — Early Lab Builds (&lt;{VERIFIED_TESTER_THRESHOLD} Testers)
             </h3>
             <span className="rounded bg-[#F59E0B]/15 px-2 py-0.5 font-telemetry text-[11px] font-semibold text-[#FBBF24]">
               {filteredAndSorted.unverified.length} isolated
             </span>
           </div>
           <p className="font-telemetry text-[11px] text-[#C8A86B]">
-            Excluded from official ranking (&lt;{VERIFIED_TESTER_THRESHOLD} testers or unreplicated private binaries)
+            Real active GitHub efforts awaiting {VERIFIED_TESTER_THRESHOLD}+ independent testers to enter rankings
           </p>
         </div>
-        {filteredAndSorted.unverified.length > 0 ? (
-          <div>{filteredAndSorted.unverified.map((b) => renderRow(b, null))}</div>
+        {visibleQuarantined.length > 0 ? (
+          <div>
+            {visibleQuarantined.map((b) => renderRow(b, null))}
+            {filteredAndSorted.unverified.length > 6 && (
+              <div className="border-t border-white/[0.06] bg-[#0D1017] px-5 py-2.5 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllQuarantined((p) => !p)}
+                  className="font-telemetry text-xs font-medium text-[#FBBF24] hover:underline"
+                >
+                  {showAllQuarantined
+                    ? 'Show fewer early builds'
+                    : `Show all ${filteredAndSorted.unverified.length} quarantined early builds`}
+                </button>
+              </div>
+            )}
+          </div>
         ) : (
           <div className="px-5 py-6 text-center text-xs text-[#8B97AF]">
             No quarantined projects match your filter.
@@ -695,18 +745,33 @@ export function Leaderboard({
           <div className="flex items-center gap-2.5">
             <Skull className="h-4 w-4 text-[#FF2A85]" />
             <h3 className="font-display text-sm font-bold text-[#FFC2DC]">
-              Archived — DMCA &amp; Takedown Tombstones
+              Archived — DMCA Takedown Tombstones &amp; Retired Lab Builds
             </h3>
             <span className="rounded bg-[#FF2A85]/15 px-2 py-0.5 font-telemetry text-[11px] font-semibold text-[#FF6AA8]">
-              {filteredAndSorted.dmca.length} tombstones
+              {filteredAndSorted.dmca.length} archived
             </span>
           </div>
           <p className="font-telemetry text-[11px] text-[#B8879D]">
-            Historical telemetry preserved; expand to trace active clean-room successors
+            Take-Two DMCA takedowns, ToS removals, HTTP 404 repos, and retired milestones
           </p>
         </div>
-        {filteredAndSorted.dmca.length > 0 ? (
-          <div>{filteredAndSorted.dmca.map((b) => renderRow(b, null))}</div>
+        {visibleArchived.length > 0 ? (
+          <div>
+            {visibleArchived.map((b) => renderRow(b, null))}
+            {filteredAndSorted.dmca.length > 6 && (
+              <div className="border-t border-white/[0.06] bg-[#0D1017] px-5 py-2.5 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllArchived((p) => !p)}
+                  className="font-telemetry text-xs font-medium text-[#FF7AB4] hover:underline"
+                >
+                  {showAllArchived
+                    ? 'Show fewer archived builds'
+                    : `Show all ${filteredAndSorted.dmca.length} archived & DMCA builds`}
+                </button>
+              </div>
+            )}
+          </div>
         ) : (
           <div className="px-5 py-6 text-center text-xs text-[#8B97AF]">
             No archived tombstones match your filter.

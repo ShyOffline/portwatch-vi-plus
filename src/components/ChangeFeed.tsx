@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   Activity,
   ArrowUpRight,
+  ExternalLink,
   FlaskConical,
   GitBranch,
   Skull,
@@ -122,9 +123,23 @@ export function ChangeFeed({ events, onInspectBuild }: ChangeFeedProps) {
                       {evt.detail}
                     </p>
 
+                    {evt.externalUrl && (
+                      <div className="mt-2">
+                        <a
+                          href={evt.externalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-telemetry text-[11px] font-medium text-[#00F0FF] hover:underline"
+                        >
+                          <span>View official GitHub DMCA filing</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    )}
+
                     {evt.successorNames && evt.successorNames.length > 0 && (
                       <div className="mt-2.5 flex flex-wrap items-center gap-2 font-telemetry text-[11px]">
-                        <span className="text-[#B8879D]">Clean-Room Successors:</span>
+                        <span className="text-[#B8879D]">Active Successors:</span>
                         {evt.successorNames.map((name) => (
                           <span
                             key={name}

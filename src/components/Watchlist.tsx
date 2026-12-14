@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import {
   DEFAULT_DEMO_WATCHLIST,
-  computePlayabilityScore,
+  getBuildPlayabilityScore,
 } from '../data/builds'
 import type { PortBuild, WatchlistEntry } from '../types/telemetry'
 
@@ -161,7 +161,7 @@ export function Watchlist({
           {entries.map((entry) => {
             const build = builds.find((b) => b.id === entry.buildId)
             if (!build) return null
-            const currentScore = computePlayabilityScore(build.subMetrics)
+            const currentScore = getBuildPlayabilityScore(build, false)
             const currentFps = build.telemetry.world3d.rtOff.nativeAvg
             const scoreDelta = Math.round((currentScore - entry.baselineScore) * 10) / 10
             const fpsDelta = currentFps - entry.baselineFps3d
@@ -303,7 +303,7 @@ export function Watchlist({
                 <Star className="h-3.5 w-3.5" />
                 <span>{b.name}</span>
                 <span className="font-telemetry text-[10px] text-[#7D89A1]">
-                  ({computePlayabilityScore(b.subMetrics).toFixed(1)})
+                  ({getBuildPlayabilityScore(b, false).toFixed(1)})
                 </span>
               </button>
             ))}

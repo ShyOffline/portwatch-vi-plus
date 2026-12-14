@@ -10,13 +10,15 @@ import {
 } from 'lucide-react'
 import {
   CONSOLE_LAUNCH_DATE,
-  EXECUTABLE_DROP_DATE,
-  computePlayabilityScore,
+  getBuildPlayabilityScore,
 } from '../data/builds'
-import type { PortBuild } from '../types/telemetry'
+import { formatRelativeTime } from '../services/portwatchAdapter'
+import type { LiveTelemetryMeta, PortBuild } from '../types/telemetry'
 
 interface HeroTelemetryProps {
   builds: PortBuild[]
+  meta: LiveTelemetryMeta
+  rtOn: boolean
   onInspectBuild: (buildId: string) => void
 }
 
@@ -25,7 +27,12 @@ function getDaysElapsed(isoStart: string, nowMs: number): number {
   return Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)))
 }
 
-export function HeroTelemetry({ builds, onInspectBuild }: HeroTelemetryProps) {
+export function HeroTelemetry({
+  builds,
+  meta,
+  rtOn,
+  onInspectBuild,
+}: HeroTelemetryProps) {
   const [nowMs, setNowMs] = useState(() => Date.now())
 
   useEffect(() => {
@@ -38,29 +45,30 @@ export function HeroTelemetry({ builds, onInspectBuild }: HeroTelemetryProps) {
   const dmcaBuilds = builds.filter((b) => b.tier === 'dmca')
 
   const leader = [...verifiedBuilds].sort(
-    (a, b) => computePlayabilityScore(b.subMetrics) - computePlayabilityScore(a.subMetrics),
+    (a, b) => getBuildPlayabilityScore(b, rtOn) - getBuildPlayabilityScore(a, rtOn),
   )[0]
 
-  const leaderScore = leader ? computePlayabilityScore(leader.subMetrics) : 0
-  const totalSamples = verifiedBuilds.reduce((acc, b) => acc + b.sampleCount, 0)
-  const totalDmcaForks = dmcaBuilds.reduce(
-    (acc, b) => acc + (b.dmca?.forksImpacted ?? 0),
+  const leaderScore = leader ? getBuildPlayabilityScore(leader, rtOn) : 0
+  const daysSinceConsole = getDaysElapsed(CONSOLE_LAUNCH_DATE, nowMs)
+  const daysSinceDrop = getDaysElapsed(meta.exeReleasedAt, nowMs)
+
+  const top3dOff = Math.max(
+    ...verifiedBuilds.map((b) => b.telemetry.world3d.rtOff.nativeAvg),
+    0,
+  )
+  const top3dOn = Math.max(
+    ...verifiedBuilds.map((b) =>
+      b.telemetry.world3d.rtOn.supported ? b.telemetry.world3d.rtOn.nativeAvg : 0,
+    ),
     0,
   )
 
-  const daysSinceConsole = getDaysElapsed(CONSOLE_LAUNCH_DATE, nowMs)
-  const daysSinceDrop = getDaysElapsed(EXECUTABLE_DROP_DATE, nowMs)
-
-  const top3dNative = Math.max(
-    ...verifiedBuilds.map((b) => b.telemetry.world3d.rtOff.nativeAvg),
-  )
-  const top3dUpscaled = Math.max(
-    ...verifiedBuilds.map((b) => b.telemetry.world3d.rtOff.upscaledAvg),
-  )
-  const avg2dMenu = Math.round(
-    verifiedBuilds.reduce((acc, b) => acc + b.telemetry.menu2d.avgFps, 0) /
-      Math.max(1, verifiedBuilds.length),
-  )
+  const exeDropLabel = new Date(meta.exeReleasedAt).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
 
   return (
     <section
@@ -71,29 +79,37 @@ export function HeroTelemetry({ builds, onInspectBuild }: HeroTelemetryProps) {
       <div className="flex flex-col gap-4 border-b border-white/[0.07] pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2 font-telemetry text-[11px] uppercase tracking-wider text-[#7F8BA4]">
-            <span>LIVE COMMUNITY TELEMETRY</span>
+            <span className="inline-flex items-center gap-1.5 text-[#34D399]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+              {meta.sourceMode === 'live' ? 'LIVE GITHUB SYNC' : 'REAL DATA SNAPSHOT'}
+            </span>
             <span className="text-white/20">/</span>
-            <span>{totalSamples.toLocaleString()} VERIFIED LAB SAMPLES</span>
+            <span>{meta.totalTesters.toLocaleString()} COMMUNITY TESTERS</span>
+            <span className="text-white/20">/</span>
+            <span>{meta.totalReports.toLocaleString()} LAB REPORTS</span>
+            <span className="text-white/20">/</span>
+            <span>SYNCED {formatRelativeTime(meta.syncedAt).toUpperCase()}</span>
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[#F3F7FD] sm:text-3xl lg:text-[34px] lg:leading-tight">
             Does GTA VI run on PC yet?
           </h1>
           <p className="max-w-2xl text-sm text-[#94A0B8]">
-            Unofficial compatibility layers boot cleanly into 2D menus and reach
-            early interactive free-roam in Vice City, but VRAM spikes, RT
-            overhead, and crash stability remain far short of a retail PC port.
+            Real PortWatch Lab telemetry: active Xbox Series compatibility layers
+            boot to menus and reach ~27–32 FPS in 3D open-world gameplay on
+            reference hardware ({meta.referenceSpec}), with active shader, RT, and
+            stability caveats.
           </p>
         </div>
 
         {/* Unambiguous Verdict Readout */}
         <div className="flex flex-col items-start gap-2 rounded-xl border border-[#00F0FF]/25 bg-[#0D131D] px-4 py-3.5 lg:min-w-[300px] lg:items-end">
           <span className="font-telemetry text-[10px] font-medium uppercase tracking-[0.14em] text-[#8B97AF]">
-            CURRENT LAB VERDICT
+            CURRENT LAB VERDICT ({rtOn ? 'RT ON' : 'RT OFF'})
           </span>
           <div className="flex items-center gap-2.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#00F0FF] shadow-[0_0_10px_#00F0FF]" />
             <span className="font-telemetry text-base font-bold tracking-wide text-[#00F0FF] sm:text-lg">
-              BOOTABLE / EARLY PLAYABLE
+              LAB PLAYABLE · EARLY
             </span>
           </div>
           {leader && (
@@ -103,8 +119,9 @@ export function HeroTelemetry({ builds, onInspectBuild }: HeroTelemetryProps) {
               onClick={() => onInspectBuild(leader.id)}
               className="font-telemetry text-xs text-[#9AA6BE] transition-colors hover:text-[#00F0FF]"
             >
-              Leader: <span className="font-semibold text-[#E8EDF5]">{leader.name}</span>{' '}
-              ({leaderScore.toFixed(1)}/100) →
+              Leader:{' '}
+              <span className="font-semibold text-[#E8EDF5]">{leader.name}</span> (
+              {leaderScore.toFixed(1)}/100) →
             </button>
           )}
         </div>
@@ -122,18 +139,18 @@ export function HeroTelemetry({ builds, onInspectBuild }: HeroTelemetryProps) {
               </span>
             </div>
             <span className="rounded bg-[#10B981]/15 px-2 py-0.5 font-telemetry text-[11px] font-semibold text-[#34D399]">
-              PLAYABLE · ~{avg2dMenu} FPS
+              VERIFIED · 100% REACHED
             </span>
           </div>
           <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
             <div
               className="h-full rounded-full bg-[#10B981] transition-all duration-500"
-              style={{ width: '94%' }}
+              style={{ width: '96%' }}
             />
           </div>
           <p className="mt-2.5 text-xs text-[#8B97AF]">
-            Title screen, settings, controller mapping, and Leonida pause map run
-            smoothly across all {verifiedBuilds.length} Lab Verified builds.
+            Executable loads, title screen, settings, and pause HUD work reliably
+            across all {verifiedBuilds.length} Lab Verified builds (HUD accuracy ~90%).
           </p>
         </div>
 
@@ -143,11 +160,11 @@ export function HeroTelemetry({ builds, onInspectBuild }: HeroTelemetryProps) {
             <div className="flex items-center gap-2">
               <Layers className="h-4 w-4 text-[#00F0FF]" />
               <span className="text-xs font-semibold uppercase tracking-wider text-[#C4CFE2]">
-                3D Open-World (Vice City)
+                3D Open-World (Lab Measured)
               </span>
             </div>
             <span className="rounded bg-[#00F0FF]/12 px-2 py-0.5 font-telemetry text-[11px] font-semibold text-[#00F0FF]">
-              EARLY PLAYABLE · {top3dNative} FPS NATIVE / {top3dUpscaled} FG
+              {top3dOff.toFixed(1)} FPS RT-OFF · {top3dOn.toFixed(1)} FPS RT-ON
             </span>
           </div>
           <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
@@ -157,8 +174,8 @@ export function HeroTelemetry({ builds, onInspectBuild }: HeroTelemetryProps) {
             />
           </div>
           <p className="mt-2.5 text-xs text-[#8B97AF]">
-            1440p RT-Off baseline (RTX 4070 / RX 7800 XT). 1% lows hold 25–27 FPS;
-            enabling Hardware RT drops native output to 11–28 FPS.
+            Measured across {meta.totalTesters.toLocaleString()} independent testers
+            (e.g. vodka 31.7 FPS, LarpCity 29.0 FPS RT-Off, larp-amd 27.5 FPS).
           </p>
         </div>
       </div>
@@ -187,7 +204,7 @@ export function HeroTelemetry({ builds, onInspectBuild }: HeroTelemetryProps) {
             {daysSinceDrop}d
           </p>
           <p className="mt-0.5 font-telemetry text-[11px] text-[#6B778F]">
-            Nov 21, 2026
+            {exeDropLabel}
           </p>
         </div>
 
@@ -200,7 +217,7 @@ export function HeroTelemetry({ builds, onInspectBuild }: HeroTelemetryProps) {
             {activeBuilds.length}
           </p>
           <p className="mt-0.5 font-telemetry text-[11px] text-[#6B778F]">
-            {activeBuilds.length - verifiedBuilds.length} quarantined
+            {activeBuilds.length - verifiedBuilds.length} early / &lt;25 testers
           </p>
         </div>
 
@@ -213,20 +230,20 @@ export function HeroTelemetry({ builds, onInspectBuild }: HeroTelemetryProps) {
             {verifiedBuilds.length}
           </p>
           <p className="mt-0.5 font-telemetry text-[11px] text-[#6B778F]">
-            25+ testers each
+            25+ independent testers
           </p>
         </div>
 
         <div className="telemetry-panel-inset col-span-2 rounded-xl px-3.5 py-3 sm:col-span-1">
           <div className="flex items-center justify-between text-[11px] text-[#7D89A1]">
-            <span>DMCA Tombstones</span>
+            <span>DMCA &amp; Archived</span>
             <Skull className="h-3.5 w-3.5 text-[#FF2A85]" />
           </div>
           <p className="mt-1.5 font-telemetry text-xl font-bold text-[#FF2A85]">
             {dmcaBuilds.length}
           </p>
           <p className="mt-0.5 font-telemetry text-[11px] text-[#6B778F]">
-            {totalDmcaForks.toLocaleString()} forks swept
+            {meta.dmcaNoticeCount} Take-Two notices
           </p>
         </div>
       </div>

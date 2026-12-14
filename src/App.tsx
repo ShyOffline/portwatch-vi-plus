@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CheckCircle2, X } from 'lucide-react'
 import { ChangeFeed } from './components/ChangeFeed'
 import { Comparator } from './components/Comparator'
@@ -11,28 +11,37 @@ import { OfficialRadar } from './components/OfficialRadar'
 import { SubmitModal } from './components/SubmitModal'
 import { Watchlist } from './components/Watchlist'
 import {
+  BUNDLED_SNAPSHOT,
   DEFAULT_DEMO_WATCHLIST,
-  INITIAL_BUILDS,
-  INITIAL_CHANGE_FEED,
+  INITIAL_LIVE_DATASET,
   VERIFIED_TESTER_THRESHOLD,
-  computePlayabilityScore,
+  computeWeightedSubScore,
+  getBuildPlayabilityScore,
 } from './data/builds'
+import { fetchLivePortwatchDataset } from './services/liveSync'
 import type {
   ActiveTab,
   BenchmarkSubmission,
   ChangeFeedEvent,
+  LiveTelemetryMeta,
+  OfficialRadarItem,
   PortBuild,
   WatchlistEntry,
 } from './types/telemetry'
 
-const WATCHLIST_STORAGE_KEY = 'portwatch_vi_plus_watchlist_v1'
+const WATCHLIST_STORAGE_KEY = 'portwatch_vi_plus_watchlist_v2'
 
-function loadInitialWatchlist(): WatchlistEntry[] {
+function loadInitialWatchlist(validIds: Set<string>): WatchlistEntry[] {
   try {
     const raw = window.localStorage.getItem(WATCHLIST_STORAGE_KEY)
     if (raw === null) return DEFAULT_DEMO_WATCHLIST
     const parsed = JSON.parse(raw)
-    if (Array.isArray(parsed)) return parsed
+    if (Array.isArray(parsed)) {
+      const cleaned = parsed.filter(
+        (e) => e && typeof e.buildId === 'string' && validIds.has(e.buildId),
+      )
+      return cleaned
+    }
   } catch {
     // Fallback if storage is unavailable
   }
@@ -41,26 +50,91 @@ function loadInitialWatchlist(): WatchlistEntry[] {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('race')
-  const [builds, setBuilds] = useState<PortBuild[]>(INITIAL_BUILDS)
-  const [feedEvents, setFeedEvents] = useState<ChangeFeedEvent[]>(INITIAL_CHANGE_FEED)
-  const [watchlist, setWatchlist] = useState<WatchlistEntry[]>(loadInitialWatchlist)
+  const [meta, setMeta] = useState<LiveTelemetryMeta>(INITIAL_LIVE_DATASET.meta)
+  const [builds, setBuilds] = useState<PortBuild[]>(INITIAL_LIVE_DATASET.builds)
+  const [feedEvents, setFeedEvents] = useState<ChangeFeedEvent[]>(
+    INITIAL_LIVE_DATASET.changeFeed,
+  )
+  const [radarItems, setRadarItems] = useState<OfficialRadarItem[]>(
+    INITIAL_LIVE_DATASET.officialRadar,
+  )
+  const [isSyncing, setIsSyncing] = useState(false)
+
+  const [watchlist, setWatchlist] = useState<WatchlistEntry[]>(() =>
+    loadInitialWatchlist(new Set(INITIAL_LIVE_DATASET.builds.map((b) => b.id))),
+  )
 
   // Global rendering telemetry filters shared across Leaderboard, Estimator, and Comparator
   const [rtOn, setRtOn] = useState(false)
   const [upscaled, setUpscaled] = useState(false)
 
-  // Expanded build row & pinned comparison builds (default top 3 verified)
-  const [expandedBuildId, setExpandedBuildId] = useState<string | null>('vicelayer-rs')
+  // Expanded build row & pinned comparison builds (real top 3 verified PortWatch Lab leaders)
+  const [expandedBuildId, setExpandedBuildId] = useState<string | null>('vodka')
   const [compareIds, setCompareIds] = useState<string[]>([
-    'vicelayer-rs',
-    'victory-nv',
-    'proton-leonida',
+    'vodka',
+    'cnf',
+    'larp-amd',
   ])
+
+  // Track user-submitted local events so live sync doesn't wipe them
+  const [localReports, setLocalReports] = useState<ChangeFeedEvent[]>([])
 
   // Benchmark submission modal state
   const [submitModalOpen, setSubmitModalOpen] = useState(false)
   const [submitTargetBuildId, setSubmitTargetBuildId] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+
+  const syncLiveTelemetry = useCallback(
+    async (manual = false) => {
+      setIsSyncing(true)
+      try {
+        const live = await fetchLivePortwatchDataset(
+          BUNDLED_SNAPSHOT.githubRepos ?? {},
+          manual,
+        )
+        setMeta(live.meta)
+        setBuilds(live.builds)
+        setFeedEvents([...localReports, ...live.changeFeed])
+        setRadarItems(live.officialRadar)
+        if (manual) {
+          setToast(
+            `Live telemetry synced from ${live.meta.sourceRepo} & GitHub API (${live.meta.totalTesters.toLocaleString()} testers · ${live.builds.length} projects).`,
+          )
+        }
+      } catch {
+        if (manual) {
+          setToast(
+            'Could not reach GitHub live feeds right now — displaying the latest synced real snapshot.',
+          )
+        }
+      } finally {
+        setIsSyncing(false)
+      }
+    },
+    [localReports],
+  )
+
+  // Automatically fetch live PortWatch VI + GitHub repo metadata on initial mount
+  useEffect(() => {
+    let cancelled = false
+    fetchLivePortwatchDataset(BUNDLED_SNAPSHOT.githubRepos ?? {}, false)
+      .then((live) => {
+        if (cancelled) return
+        setMeta(live.meta)
+        setBuilds(live.builds)
+        setFeedEvents((prev) => {
+          const localOnly = prev.filter((e) => e.id.startsWith('evt-user-'))
+          return [...localOnly, ...live.changeFeed]
+        })
+        setRadarItems(live.officialRadar)
+      })
+      .catch(() => {
+        // Keep bundled live snapshot if offline or rate-limited
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     try {
@@ -91,7 +165,7 @@ export default function App() {
         {
           buildId: build.id,
           starredAt: new Date().toISOString(),
-          baselineScore: computePlayabilityScore(build.subMetrics),
+          baselineScore: getBuildPlayabilityScore(build, false),
           baselineFps3d: build.telemetry.world3d.rtOff.nativeAvg,
         },
         ...prev,
@@ -131,7 +205,7 @@ export default function App() {
 
     const nextSamples = target.sampleCount + 1
     const nextTesters = target.testersCount + 1
-    const blend = 1 / Math.min(nextSamples, 18)
+    const blend = 1 / Math.min(nextSamples, 20)
 
     const nextWorld3d = {
       ...target.telemetry.world3d,
@@ -145,19 +219,15 @@ export default function App() {
         : nextWorld3d.rtOff
 
     if (submission.upscaled && nextWorld3d.supportsFrameGen) {
-      targetBucket.upscaledAvg = Math.round(
-        targetBucket.upscaledAvg * (1 - blend) + submission.fps3dAvg * blend,
-      )
-      targetBucket.upscaled1Pct = Math.round(
-        targetBucket.upscaled1Pct * (1 - blend) + submission.fps3dLow * blend,
-      )
+      targetBucket.upscaledAvg =
+        Math.round((targetBucket.upscaledAvg * (1 - blend) + submission.fps3dAvg * blend) * 10) / 10
+      targetBucket.upscaled1Pct =
+        Math.round((targetBucket.upscaled1Pct * (1 - blend) + submission.fps3dLow * blend) * 10) / 10
     } else {
-      targetBucket.nativeAvg = Math.round(
-        targetBucket.nativeAvg * (1 - blend) + submission.fps3dAvg * blend,
-      )
-      targetBucket.native1Pct = Math.round(
-        targetBucket.native1Pct * (1 - blend) + submission.fps3dLow * blend,
-      )
+      targetBucket.nativeAvg =
+        Math.round((targetBucket.nativeAvg * (1 - blend) + submission.fps3dAvg * blend) * 10) / 10
+      targetBucket.native1Pct =
+        Math.round((targetBucket.native1Pct * (1 - blend) + submission.fps3dLow * blend) * 10) / 10
     }
     targetBucket.vramGb =
       Math.round((targetBucket.vramGb * (1 - blend) + submission.vramGb * blend) * 10) / 10
@@ -175,7 +245,7 @@ export default function App() {
           0,
           Math.round(
             target.subMetrics.frameRate3d * (1 - blend) +
-              Math.min(100, submission.fps3dAvg * 1.85) * blend,
+              Math.min(100, (submission.fps3dAvg / 34) * 100) * blend,
           ),
         ),
       ),
@@ -193,11 +263,16 @@ export default function App() {
 
     const promoted =
       target.tier === 'unverified' &&
-      target.repoStatus === 'Public Clean-Room' &&
+      target.repoStatus !== 'DMCA Tombstone' &&
       nextTesters >= VERIFIED_TESTER_THRESHOLD
 
     const nextTier = promoted ? 'verified' : target.tier
-    const updatedScore = computePlayabilityScore(nextSubMetrics)
+
+    const currentScore = getBuildPlayabilityScore(target, submission.rtEnabled)
+    const subComputed = computeWeightedSubScore(nextSubMetrics)
+    const updatedScore =
+      Math.round((currentScore * (1 - blend) + Math.max(currentScore - 2, subComputed) * blend) * 10) / 10
+
     const nextHistory = [...target.history]
     if (nextHistory.length > 0) {
       nextHistory[nextHistory.length - 1] = {
@@ -215,6 +290,8 @@ export default function App() {
       sampleCount: nextSamples,
       lastUpdated: new Date().toISOString(),
       lastUpdatedLabel: 'Just now',
+      labScoreRtOff: !submission.rtEnabled ? updatedScore : target.labScoreRtOff,
+      labScoreRtOn: submission.rtEnabled ? updatedScore : target.labScoreRtOn,
       medianCrashFreeMins: Math.round(
         target.medianCrashFreeMins * (1 - blend) + submission.crashFreeMins * blend,
       ),
@@ -229,6 +306,11 @@ export default function App() {
     setBuilds((prev) =>
       prev.map((build) => (build.id === submission.buildId ? updatedBuild : build)),
     )
+    setMeta((prev) => ({
+      ...prev,
+      totalTesters: prev.totalTesters + 1,
+      totalReports: prev.totalReports + 1,
+    }))
 
     const newEvent: ChangeFeedEvent = {
       id: `evt-user-${Date.now()}`,
@@ -243,6 +325,7 @@ export default function App() {
       deltaPositive: true,
     }
 
+    setLocalReports((prev) => [newEvent, ...prev])
     setFeedEvents((prev) => [newEvent, ...prev])
     setToast(
       `Lab report recorded for ${target.name}: ${nextSamples} samples (Score ${updatedScore.toFixed(1)}/100)${promoted ? ' — Promoted to Lab Verified!' : ''}`,
@@ -257,6 +340,9 @@ export default function App() {
         compareCount={compareIds.length}
         watchlistCount={watchlist.length}
         feedCount={feedEvents.length}
+        sourceMode={meta.sourceMode}
+        isSyncing={isSyncing}
+        onSyncNow={() => void syncLiveTelemetry(true)}
         onOpenSubmitModal={() => handleOpenLogModal()}
       />
 
@@ -264,7 +350,12 @@ export default function App() {
         <DisclaimerBanner />
 
         {activeTab === 'race' && (
-          <HeroTelemetry builds={builds} onInspectBuild={handleInspectBuild} />
+          <HeroTelemetry
+            builds={builds}
+            meta={meta}
+            rtOn={rtOn}
+            onInspectBuild={handleInspectBuild}
+          />
         )}
 
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_316px]">
@@ -329,9 +420,9 @@ export default function App() {
             )}
           </div>
 
-          {/* Official PC Port Radar Sidebar */}
+          {/* Official PC Port Radar & Live News Sidebar */}
           <div className="xl:sticky xl:top-20">
-            <OfficialRadar />
+            <OfficialRadar items={radarItems} />
           </div>
         </div>
       </main>
@@ -340,8 +431,16 @@ export default function App() {
         <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 py-5 text-xs text-[#6B778F] sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
             <strong className="font-display text-[#C4CFE2]">PortWatch VI+</strong> ·
-            Independent telemetry tracker · MIT License · Not affiliated with Rockstar
-            Games or Take-Two Interactive.
+            MIT License · Live community telemetry sourced from{' '}
+            <a
+              href="https://github.com/4lwayz/portwatch-vi"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#00F0FF] hover:underline"
+            >
+              4lwayz/portwatch-vi
+            </a>{' '}
+            &amp; GitHub REST API · Not affiliated with Rockstar Games or Take-Two.
           </p>
           <p className="font-telemetry text-[11px]">
             Zero game files hosted · Clean-room benchmarks only

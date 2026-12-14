@@ -1,4 +1,12 @@
-import { Activity, Cpu, GitCompareArrows, Plus, Radio, Star } from 'lucide-react'
+import {
+  Activity,
+  Cpu,
+  GitCompareArrows,
+  Plus,
+  Radio,
+  RefreshCw,
+  Star,
+} from 'lucide-react'
 import type { ActiveTab } from '../types/telemetry'
 
 interface NavbarProps {
@@ -7,6 +15,9 @@ interface NavbarProps {
   compareCount: number
   watchlistCount: number
   feedCount: number
+  sourceMode: 'live' | 'snapshot'
+  isSyncing: boolean
+  onSyncNow: () => void
   onOpenSubmitModal: () => void
 }
 
@@ -24,6 +35,9 @@ export function Navbar({
   compareCount,
   watchlistCount,
   feedCount,
+  sourceMode,
+  isSyncing,
+  onSyncNow,
   onOpenSubmitModal,
 }: NavbarProps) {
   const getBadge = (id: ActiveTab): string | null => {
@@ -53,8 +67,8 @@ export function Navbar({
               <span className="font-display text-base font-bold tracking-tight text-[#F1F5FB]">
                 PortWatch VI<span className="text-[#00F0FF]">+</span>
               </span>
-              <span className="hidden rounded border border-white/[0.08] bg-[#151926] px-1.5 py-0.5 font-telemetry text-[10px] font-medium uppercase tracking-wider text-[#94A0B8] xl:inline-block">
-                v2.4 LAB
+              <span className="hidden rounded border border-white/[0.08] bg-[#151926] px-1.5 py-0.5 font-telemetry text-[10px] font-medium uppercase tracking-wider text-[#94A0B8] 2xl:inline-block">
+                LIVE LAB
               </span>
             </div>
             <p className="hidden text-[11px] text-[#7D89A1] sm:block">
@@ -106,8 +120,31 @@ export function Navbar({
           })}
         </nav>
 
-        {/* Right Action */}
+        {/* Right Actions: Live Sync + Submit Report */}
         <div className="flex shrink-0 items-center gap-2">
+          <button
+            id="sync-live-data-btn"
+            type="button"
+            disabled={isSyncing}
+            onClick={onSyncNow}
+            title="Fetch live PortWatch VI + GitHub repository telemetry"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/[0.1] bg-[#131722] px-2.5 py-2 font-telemetry text-[11px] font-medium text-[#C4CFE2] transition-colors hover:border-[#00F0FF]/40 hover:text-[#00F0FF] disabled:opacity-60"
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                isSyncing
+                  ? 'bg-[#F59E0B]'
+                  : sourceMode === 'live'
+                    ? 'bg-[#10B981]'
+                    : 'bg-[#00F0FF]'
+              }`}
+            />
+            <RefreshCw className={`h-3 w-3 ${isSyncing ? 'animate-spin text-[#00F0FF]' : ''}`} />
+            <span className="hidden sm:inline">
+              {isSyncing ? 'Syncing…' : sourceMode === 'live' ? 'Live Sync' : 'Sync Live'}
+            </span>
+          </button>
+
           <button
             id="open-submit-report-btn"
             type="button"

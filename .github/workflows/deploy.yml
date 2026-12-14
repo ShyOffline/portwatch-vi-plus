@@ -3,6 +3,9 @@ name: Deploy PortWatch VI+ to GitHub Pages
 on:
   push:
     branches: ['main']
+  schedule:
+    # Refresh live PortWatch VI + GitHub repo telemetry every 6 hours
+    - cron: '15 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -29,6 +32,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Sync live PortWatch VI & GitHub telemetry snapshot
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run sync-data || echo "Live sync fallback: using bundled snapshot"
 
       - name: Type-check and build
         run: npm run build

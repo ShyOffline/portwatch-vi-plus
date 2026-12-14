@@ -1,25 +1,44 @@
+import liveSnapshotRaw from './liveSnapshot.json'
+import {
+  type RawLiveSnapshot,
+  VERIFIED_TESTER_THRESHOLD,
+  transformLiveSnapshot,
+} from '../services/portwatchAdapter'
 import type {
-  ChangeFeedEvent,
   GpuProfile,
-  OfficialRadarItem,
   PortBuild,
   SubMetrics,
   WatchlistEntry,
 } from '../types/telemetry'
 
-export const CONSOLE_LAUNCH_DATE = '2026-11-19T00:00:00Z'
-export const EXECUTABLE_DROP_DATE = '2026-11-21T06:00:00Z'
-export const VERIFIED_TESTER_THRESHOLD = 25
+export { VERIFIED_TESTER_THRESHOLD }
 
-export const SCORE_WEIGHTS: Record<keyof SubMetrics, { label: string; shortLabel: string; weight: number }> = {
+export const CONSOLE_LAUNCH_DATE = '2026-11-19T00:00:00Z'
+
+export const SCORE_WEIGHTS: Record<
+  keyof SubMetrics,
+  { label: string; shortLabel: string; weight: number }
+> = {
   bootMenus: { label: 'Boot & Menus', shortLabel: 'Boot/UI', weight: 0.15 },
-  renderingLighting: { label: '3D Rendering & Lighting', shortLabel: '3D Render', weight: 0.25 },
-  frameRate3d: { label: 'Frame Rate (3D In-Game)', shortLabel: '3D FPS', weight: 0.25 },
-  audioInput: { label: 'Audio & Input', shortLabel: 'Audio/In', weight: 0.15 },
-  stabilitySaves: { label: 'Stability / Saves', shortLabel: 'Stability', weight: 0.20 },
+  renderingLighting: {
+    label: '3D Rendering & Lighting',
+    shortLabel: '3D Render',
+    weight: 0.25,
+  },
+  frameRate3d: {
+    label: 'Frame Rate (3D In-Game)',
+    shortLabel: '3D FPS',
+    weight: 0.25,
+  },
+  audioInput: { label: 'HUD & World Fidelity', shortLabel: 'HUD/World', weight: 0.15 },
+  stabilitySaves: {
+    label: 'Stability / Works Share',
+    shortLabel: 'Stability',
+    weight: 0.2,
+  },
 }
 
-export function computePlayabilityScore(m: SubMetrics): number {
+export function computeWeightedSubScore(m: SubMetrics): number {
   const weighted =
     m.bootMenus * SCORE_WEIGHTS.bootMenus.weight +
     m.renderingLighting * SCORE_WEIGHTS.renderingLighting.weight +
@@ -27,6 +46,33 @@ export function computePlayabilityScore(m: SubMetrics): number {
     m.audioInput * SCORE_WEIGHTS.audioInput.weight +
     m.stabilitySaves * SCORE_WEIGHTS.stabilitySaves.weight
   return Math.round(weighted * 10) / 10
+}
+
+/**
+ * Returns the authoritative PortWatch Lab playability score (0-100) for the active
+ * RT mode when measured by real lab reports, falling back to the weighted sub-metric score.
+ */
+export function getBuildPlayabilityScore(build: PortBuild, rtOn = false): number {
+  if (rtOn && build.labScoreRtOn != null && build.labScoreRtOn > 0) {
+    return build.labScoreRtOn
+  }
+  if (!rtOn && build.labScoreRtOff != null && build.labScoreRtOff > 0) {
+    return build.labScoreRtOff
+  }
+  if (build.labScoreRtOff != null && build.labScoreRtOff > 0) return build.labScoreRtOff
+  if (build.labScoreRtOn != null && build.labScoreRtOn > 0) return build.labScoreRtOn
+  return computeWeightedSubScore(build.subMetrics)
+}
+
+// Backwards-compatible alias
+export function computePlayabilityScore(
+  input: SubMetrics | PortBuild,
+  rtOn = false,
+): number {
+  if ('subMetrics' in input) {
+    return getBuildPlayabilityScore(input, rtOn)
+  }
+  return computeWeightedSubScore(input)
 }
 
 export function getEffectiveTelemetry(
@@ -39,9 +85,12 @@ export function getEffectiveTelemetry(
   vramGb: number
   rtSupported: boolean
   upscaledApplied: boolean
+  score: number
 } {
   const useRt = rtOn && build.telemetry.world3d.rtOn.supported
-  const bucket = useRt ? build.telemetry.world3d.rtOn : build.telemetry.world3d.rtOff
+  const bucket = useRt
+    ? build.telemetry.world3d.rtOn
+    : build.telemetry.world3d.rtOff
   const useUpscale = upscaled && build.telemetry.world3d.supportsFrameGen
   return {
     avgFps: useUpscale ? bucket.upscaledAvg : bucket.nativeAvg,
@@ -49,859 +98,18 @@ export function getEffectiveTelemetry(
     vramGb: bucket.vramGb,
     rtSupported: build.telemetry.world3d.rtOn.supported,
     upscaledApplied: useUpscale,
+    score: getBuildPlayabilityScore(build, rtOn),
   }
 }
 
-export const INITIAL_BUILDS: PortBuild[] = [
-  // =========================================================================
-  // TIER 1: LAB VERIFIED (25+ INDEPENDENT TESTERS, REPLICATED TELEMETRY)
-  // =========================================================================
-  {
-    id: 'vicelayer-rs',
-    name: 'ViceLayer-RS',
-    version: 'v0.14.2-nightly',
-    maintainer: 'vice-compat-collective',
-    summary:
-      'Clean-room Rust D3D12.X → Vulkan 1.4 compatibility layer with async SPIR-V shader cache and full local save serialization.',
-    tier: 'verified',
-    architecture: 'Rust Compatibility Layer',
-    repoStatus: 'Public Clean-Room',
-    hardware: ['NVIDIA', 'AMD', 'Intel', 'Windows', 'Linux', 'Handheld'],
-    testersCount: 148,
-    sampleCount: 612,
-    lastUpdated: '2026-12-13T22:15:00Z',
-    lastUpdatedLabel: '3h ago',
-    subMetrics: {
-      bootMenus: 95,
-      renderingLighting: 76,
-      frameRate3d: 71,
-      audioInput: 86,
-      stabilitySaves: 67,
-    },
-    shadersTranslated: 25240,
-    shadersTotal: 26500,
-    saveSupport: 'Full Local Saves',
-    lightingAccuracy: 'High (PBR + GI)',
-    linuxSupportNote: 'Native Vulkan path; 97% parity with Windows via Steam Runtime',
-    minSystemRamGb: 32,
-    medianCrashFreeMins: 49,
-    telemetry: {
-      menu2d: { avgFps: 60, status: 'Playable' },
-      world3d: {
-        status: 'Early Playable',
-        supportsFrameGen: true,
-        rtOff: {
-          nativeAvg: 37,
-          native1Pct: 25,
-          upscaledAvg: 55,
-          upscaled1Pct: 38,
-          vramGb: 11.4,
-        },
-        rtOn: {
-          supported: true,
-          nativeAvg: 23,
-          native1Pct: 14,
-          upscaledAvg: 36,
-          upscaled1Pct: 22,
-          vramGb: 14.8,
-        },
-      },
-    },
-    vendorAffinity: { NVIDIA: 1.0, AMD: 1.04, Intel: 0.94, Handheld: 0.98 },
-    history: [
-      { date: 'Nov 22', score: 16.5, fps3d: 0 },
-      { date: 'Nov 25', score: 29.0, fps3d: 6 },
-      { date: 'Nov 28', score: 42.4, fps3d: 13 },
-      { date: 'Dec 01', score: 53.2, fps3d: 19 },
-      { date: 'Dec 04', score: 61.0, fps3d: 25 },
-      { date: 'Dec 07', score: 67.8, fps3d: 30 },
-      { date: 'Dec 10', score: 72.1, fps3d: 34 },
-      { date: 'Dec 13', score: 77.3, fps3d: 37 },
-    ],
-    knownBugs: [
-      {
-        id: 'vl-1',
-        category: 'GFX',
-        severity: 'Medium',
-        summary: 'RT specular bounce flickers across Ocean Beach wet asphalt during sunset transitions.',
-      },
-      {
-        id: 'vl-2',
-        category: 'MEM',
-        severity: 'High',
-        summary: 'Transient 14.8 GB VRAM spike crossing Vice City causeway causes eviction stutter on 12 GB cards.',
-      },
-      {
-        id: 'vl-3',
-        category: 'CRASH',
-        severity: 'Medium',
-        summary: 'DXGI device-lost hang after ~50 mins of high-speed helicopter streaming over Leonida Keys.',
-      },
-      {
-        id: 'vl-4',
-        category: 'AUDIO',
-        severity: 'Low',
-        summary: 'Radio station DSP reverb occasionally drops surround rear channels after pause resume.',
-      },
-    ],
-  },
-  {
-    id: 'victory-nv',
-    name: 'VIctory-NV',
-    version: 'v0.11.8-dx12',
-    maintainer: 'victory-open-compat',
-    summary:
-      'C++23 native DX12 shader translation bridge optimized for Ada/Blackwell mesh pipelines, NVAPI Reflex, and DLSS 4 FG hooks.',
-    tier: 'verified',
-    architecture: 'DX12 Shader Translation',
-    repoStatus: 'Public Clean-Room',
-    hardware: ['NVIDIA', 'Windows'],
-    testersCount: 112,
-    sampleCount: 489,
-    lastUpdated: '2026-12-13T18:40:00Z',
-    lastUpdatedLabel: '7h ago',
-    subMetrics: {
-      bootMenus: 93,
-      renderingLighting: 80,
-      frameRate3d: 78,
-      audioInput: 76,
-      stabilitySaves: 55,
-    },
-    shadersTranslated: 24710,
-    shadersTotal: 26500,
-    saveSupport: 'Quicksave Only',
-    lightingAccuracy: 'High (PBR + GI)',
-    linuxSupportNote: 'Windows-only DX12/NVAPI path; fails under Wine',
-    minSystemRamGb: 32,
-    medianCrashFreeMins: 32,
-    telemetry: {
-      menu2d: { avgFps: 60, status: 'Playable' },
-      world3d: {
-        status: 'Early Playable',
-        supportsFrameGen: true,
-        rtOff: {
-          nativeAvg: 42,
-          native1Pct: 27,
-          upscaledAvg: 64,
-          upscaled1Pct: 42,
-          vramGb: 12.2,
-        },
-        rtOn: {
-          supported: true,
-          nativeAvg: 28,
-          native1Pct: 17,
-          upscaledAvg: 45,
-          upscaled1Pct: 28,
-          vramGb: 15.6,
-        },
-      },
-    },
-    vendorAffinity: { NVIDIA: 1.09, AMD: 0.45, Intel: 0.42, Handheld: 0.35 },
-    history: [
-      { date: 'Nov 22', score: 19.0, fps3d: 0 },
-      { date: 'Nov 25', score: 34.5, fps3d: 10 },
-      { date: 'Nov 28', score: 46.8, fps3d: 18 },
-      { date: 'Dec 01', score: 56.2, fps3d: 26 },
-      { date: 'Dec 04', score: 63.4, fps3d: 32 },
-      { date: 'Dec 07', score: 69.1, fps3d: 36 },
-      { date: 'Dec 10', score: 73.0, fps3d: 40 },
-      { date: 'Dec 13', score: 75.9, fps3d: 42 },
-    ],
-    knownBugs: [
-      {
-        id: 'vn-1',
-        category: 'SAVE',
-        severity: 'High',
-        summary: 'Story mission checkpoints occasionally fail CRC flush; only manual quicksave slots are reliable.',
-      },
-      {
-        id: 'vn-2',
-        category: 'CRASH',
-        severity: 'High',
-        summary: 'NVAPI descriptor heap overflow on RTX 40-series when toggling RT reflections mid-session.',
-      },
-      {
-        id: 'vn-3',
-        category: 'GFX',
-        severity: 'Low',
-        summary: 'Subtle DLSS Frame Gen ghosting around neon palm signage in Vice Beach at night.',
-      },
-    ],
-  },
-  {
-    id: 'proton-leonida',
-    name: 'Proton-Leonida (VKD3D-VI)',
-    version: 'v0.9.4-mesa',
-    maintainer: 'linux-rage-labs',
-    summary:
-      'Custom VKD3D-Proton fork targeting Mesa RADV 26.3 and SteamOS. Delivers the cleanest 1% lows, lowest VRAM overhead, and longest sessions.',
-    tier: 'verified',
-    architecture: 'VKD3D-Proton Translation',
-    repoStatus: 'Public Clean-Room',
-    hardware: ['AMD', 'NVIDIA', 'Intel', 'Linux', 'Handheld'],
-    testersCount: 86,
-    sampleCount: 329,
-    lastUpdated: '2026-12-13T14:20:00Z',
-    lastUpdatedLabel: '11h ago',
-    subMetrics: {
-      bootMenus: 92,
-      renderingLighting: 70,
-      frameRate3d: 65,
-      audioInput: 84,
-      stabilitySaves: 73,
-    },
-    shadersTranslated: 24010,
-    shadersTotal: 26500,
-    saveSupport: 'Full Local Saves',
-    lightingAccuracy: 'Moderate (Baked GI)',
-    linuxSupportNote: 'First-class Linux / SteamOS build; requires Mesa 26.3+ or NV 585+',
-    minSystemRamGb: 32,
-    medianCrashFreeMins: 64,
-    telemetry: {
-      menu2d: { avgFps: 59, status: 'Playable' },
-      world3d: {
-        status: 'Early Playable',
-        supportsFrameGen: true,
-        rtOff: {
-          nativeAvg: 34,
-          native1Pct: 26,
-          upscaledAvg: 50,
-          upscaled1Pct: 37,
-          vramGb: 10.1,
-        },
-        rtOn: {
-          supported: true,
-          nativeAvg: 20,
-          native1Pct: 13,
-          upscaledAvg: 32,
-          upscaled1Pct: 20,
-          vramGb: 13.5,
-        },
-      },
-    },
-    vendorAffinity: { NVIDIA: 0.96, AMD: 1.08, Intel: 0.98, Handheld: 1.05 },
-    history: [
-      { date: 'Nov 22', score: 12.0, fps3d: 0 },
-      { date: 'Nov 25', score: 25.0, fps3d: 4 },
-      { date: 'Nov 28', score: 39.2, fps3d: 12 },
-      { date: 'Dec 01', score: 49.5, fps3d: 18 },
-      { date: 'Dec 04', score: 58.6, fps3d: 24 },
-      { date: 'Dec 07', score: 65.4, fps3d: 29 },
-      { date: 'Dec 10', score: 71.2, fps3d: 32 },
-      { date: 'Dec 13', score: 74.8, fps3d: 34 },
-    ],
-    knownBugs: [
-      {
-        id: 'pl-1',
-        category: 'GFX',
-        severity: 'Medium',
-        summary: 'Volumetric hurricane cloud shadows render with blocky dithering under RADV ray-query fallback.',
-      },
-      {
-        id: 'pl-2',
-        category: 'AUDIO',
-        severity: 'Low',
-        summary: 'PipeWire 48kHz resampling causes faint crackle during heavy police siren spatial mixes.',
-      },
-    ],
-  },
-  {
-    id: 'pocketvice-lite',
-    name: 'PocketVice-Lite',
-    version: 'v0.6.3-apu',
-    maintainer: 'handheld-port-guild',
-    summary:
-      'Memory-budgeted fork of ViceLayer-RS tailored for handheld APUs and 6–8 GB desktop GPUs. Strips RT passes and halves streaming mip pools.',
-    tier: 'verified',
-    architecture: 'Rust Compatibility Layer',
-    repoStatus: 'Public Clean-Room',
-    hardware: ['AMD', 'NVIDIA', 'Intel', 'Windows', 'Linux', 'Handheld'],
-    testersCount: 41,
-    sampleCount: 174,
-    lastUpdated: '2026-12-12T21:10:00Z',
-    lastUpdatedLabel: '1d ago',
-    subMetrics: {
-      bootMenus: 90,
-      renderingLighting: 55,
-      frameRate3d: 60,
-      audioInput: 79,
-      stabilitySaves: 60,
-    },
-    shadersTranslated: 21100,
-    shadersTotal: 26500,
-    saveSupport: 'Full Local Saves',
-    lightingAccuracy: 'Partial (Shadow Artifacts)',
-    linuxSupportNote: 'Verified on Bazzite / SteamOS 3.7 (ROG Ally X & Legion Go 2)',
-    minSystemRamGb: 16,
-    medianCrashFreeMins: 43,
-    telemetry: {
-      menu2d: { avgFps: 60, status: 'Playable' },
-      world3d: {
-        status: 'Early Playable',
-        supportsFrameGen: true,
-        rtOff: {
-          nativeAvg: 30,
-          native1Pct: 21,
-          upscaledAvg: 46,
-          upscaled1Pct: 33,
-          vramGb: 6.8,
-        },
-        rtOn: {
-          supported: false,
-          nativeAvg: 0,
-          native1Pct: 0,
-          upscaledAvg: 0,
-          upscaled1Pct: 0,
-          vramGb: 6.8,
-        },
-      },
-    },
-    vendorAffinity: { NVIDIA: 0.96, AMD: 1.03, Intel: 0.97, Handheld: 1.18 },
-    history: [
-      { date: 'Nov 25', score: 22.0, fps3d: 5 },
-      { date: 'Nov 28', score: 34.0, fps3d: 11 },
-      { date: 'Dec 01', score: 44.5, fps3d: 17 },
-      { date: 'Dec 04', score: 51.8, fps3d: 21 },
-      { date: 'Dec 07', score: 57.6, fps3d: 25 },
-      { date: 'Dec 10', score: 62.4, fps3d: 28 },
-      { date: 'Dec 13', score: 66.1, fps3d: 30 },
-    ],
-    knownBugs: [
-      {
-        id: 'pv-1',
-        category: 'GFX',
-        severity: 'Medium',
-        summary: 'Hardware RT is permanently stubbed out; distant palm LOD pop-in noticeable past 180m.',
-      },
-      {
-        id: 'pv-2',
-        category: 'MEM',
-        severity: 'Low',
-        summary: 'Shared UMA allocation below 8 GB triggers blurry vehicle interior decals in dense traffic.',
-      },
-    ],
-  },
-  {
-    id: 'scarlet-recomp',
-    name: 'ScarletRecomp-X64',
-    version: 'v0.7.1-alpha',
-    maintainer: 'scarlet-recomp-org',
-    summary:
-      'True static binary recompilation via custom LLVM lifting passes. Slower early gains than translation layers, but highest long-term ceiling.',
-    tier: 'verified',
-    architecture: 'C++ Static Recompilation',
-    repoStatus: 'Public Clean-Room',
-    hardware: ['NVIDIA', 'AMD', 'Intel', 'Windows', 'Linux'],
-    testersCount: 54,
-    sampleCount: 201,
-    lastUpdated: '2026-12-12T09:30:00Z',
-    lastUpdatedLabel: '1d ago',
-    subMetrics: {
-      bootMenus: 86,
-      renderingLighting: 61,
-      frameRate3d: 53,
-      audioInput: 73,
-      stabilitySaves: 52,
-    },
-    shadersTranslated: 21420,
-    shadersTotal: 26500,
-    saveSupport: 'Quicksave Only',
-    lightingAccuracy: 'Moderate (Baked GI)',
-    linuxSupportNote: 'Compiles natively on GCC 14 / Clang 19 with Vulkan backend',
-    minSystemRamGb: 32,
-    medianCrashFreeMins: 24,
-    telemetry: {
-      menu2d: { avgFps: 58, status: 'Playable' },
-      world3d: {
-        status: 'Ingame (Rough)',
-        supportsFrameGen: false,
-        rtOff: {
-          nativeAvg: 27,
-          native1Pct: 15,
-          upscaledAvg: 27,
-          upscaled1Pct: 15,
-          vramGb: 13.1,
-        },
-        rtOn: {
-          supported: true,
-          nativeAvg: 14,
-          native1Pct: 7,
-          upscaledAvg: 14,
-          upscaled1Pct: 7,
-          vramGb: 16.9,
-        },
-      },
-    },
-    vendorAffinity: { NVIDIA: 1.0, AMD: 1.0, Intel: 0.95, Handheld: 0.86 },
-    history: [
-      { date: 'Nov 22', score: 9.0, fps3d: 0 },
-      { date: 'Nov 25', score: 18.5, fps3d: 0 },
-      { date: 'Nov 28', score: 29.0, fps3d: 5 },
-      { date: 'Dec 01', score: 38.4, fps3d: 11 },
-      { date: 'Dec 04', score: 46.2, fps3d: 16 },
-      { date: 'Dec 07', score: 52.8, fps3d: 21 },
-      { date: 'Dec 10', score: 58.9, fps3d: 24 },
-      { date: 'Dec 13', score: 62.8, fps3d: 27 },
-    ],
-    knownBugs: [
-      {
-        id: 'sr-1',
-        category: 'CRASH',
-        severity: 'High',
-        summary: 'Unhandled indirect jump table in NPC vehicle AI state machine triggers segfault on highway merges.',
-      },
-      {
-        id: 'sr-2',
-        category: 'GFX',
-        severity: 'Medium',
-        summary: 'No upscaler or Frame Gen hook yet; temporal anti-aliasing shimmers on chain-link fences.',
-      },
-    ],
-  },
-  {
-    id: 'dxbridge-arc',
-    name: 'DXBridge-Arc',
-    version: 'v0.5.0-xe',
-    maintainer: 'open-xe-shims',
-    summary:
-      'Vendor-neutral DX12 shim specifically working around Intel Battlemage/Alchemist descriptor indexing quirks and workgraph fallbacks.',
-    tier: 'verified',
-    architecture: 'DX12 Shader Translation',
-    repoStatus: 'Public Clean-Room',
-    hardware: ['Intel', 'NVIDIA', 'AMD', 'Windows'],
-    testersCount: 28,
-    sampleCount: 94,
-    lastUpdated: '2026-12-11T16:00:00Z',
-    lastUpdatedLabel: '2d ago',
-    subMetrics: {
-      bootMenus: 80,
-      renderingLighting: 49,
-      frameRate3d: 42,
-      audioInput: 67,
-      stabilitySaves: 45,
-    },
-    shadersTranslated: 18920,
-    shadersTotal: 26500,
-    saveSupport: 'Volatile / None',
-    lightingAccuracy: 'Partial (Shadow Artifacts)',
-    linuxSupportNote: 'Windows DX12 only; Intel ANV Linux users should use Proton-Leonida',
-    minSystemRamGb: 32,
-    medianCrashFreeMins: 16,
-    telemetry: {
-      menu2d: { avgFps: 54, status: 'Playable' },
-      world3d: {
-        status: 'Ingame (Rough)',
-        supportsFrameGen: true,
-        rtOff: {
-          nativeAvg: 22,
-          native1Pct: 12,
-          upscaledAvg: 33,
-          upscaled1Pct: 18,
-          vramGb: 11.9,
-        },
-        rtOn: {
-          supported: true,
-          nativeAvg: 11,
-          native1Pct: 5,
-          upscaledAvg: 18,
-          upscaled1Pct: 9,
-          vramGb: 15.2,
-        },
-      },
-    },
-    vendorAffinity: { NVIDIA: 0.92, AMD: 0.94, Intel: 1.15, Handheld: 0.85 },
-    history: [
-      { date: 'Nov 25', score: 15.0, fps3d: 0 },
-      { date: 'Nov 28', score: 24.0, fps3d: 4 },
-      { date: 'Dec 01', score: 33.0, fps3d: 9 },
-      { date: 'Dec 04', score: 40.5, fps3d: 14 },
-      { date: 'Dec 07', score: 46.0, fps3d: 17 },
-      { date: 'Dec 10', score: 50.8, fps3d: 20 },
-      { date: 'Dec 13', score: 53.8, fps3d: 22 },
-    ],
-    knownBugs: [
-      {
-        id: 'da-1',
-        category: 'GFX',
-        severity: 'High',
-        summary: 'Shadow cascade seams blink across character skin shaders on Intel Arc driver < 101.6640.',
-      },
-      {
-        id: 'da-2',
-        category: 'SAVE',
-        severity: 'High',
-        summary: 'Local save hooks unimplemented; all session progress resets on exit.',
-      },
-    ],
-  },
+// Real, current December 2026 snapshot hydrated immediately before live fetch finishes
+export const BUNDLED_SNAPSHOT = liveSnapshotRaw as unknown as RawLiveSnapshot
+export const INITIAL_LIVE_DATASET = transformLiveSnapshot(BUNDLED_SNAPSHOT, 'snapshot')
 
-  // =========================================================================
-  // TIER 2: UNVERIFIED / SELF-REPORTED QUARANTINE
-  // =========================================================================
-  {
-    id: 'flamingo-zig',
-    name: 'Flamingo-Vulkan-Exp',
-    version: 'v0.4.2-wip',
-    maintainer: 'flamingo-oss',
-    summary:
-      'Open-source Zig + Vulkan 1.4 loader focused on zero-copy command buffer translation. Clean code, awaiting 11 more independent lab testers.',
-    tier: 'unverified',
-    quarantineNote: '14 / 25 independent testers completed. Promising open-source effort; not yet eligible for main leaderboard.',
-    architecture: 'Zig Vulkan Loader',
-    repoStatus: 'Public Clean-Room',
-    hardware: ['AMD', 'NVIDIA', 'Linux', 'Windows'],
-    testersCount: 14,
-    sampleCount: 38,
-    lastUpdated: '2026-12-13T11:00:00Z',
-    lastUpdatedLabel: '14h ago',
-    subMetrics: {
-      bootMenus: 78,
-      renderingLighting: 44,
-      frameRate3d: 36,
-      audioInput: 58,
-      stabilitySaves: 39,
-    },
-    shadersTranslated: 16400,
-    shadersTotal: 26500,
-    saveSupport: 'Volatile / None',
-    lightingAccuracy: 'Partial (Shadow Artifacts)',
-    linuxSupportNote: 'Primary dev target is Arch Linux + RADV',
-    minSystemRamGb: 32,
-    medianCrashFreeMins: 11,
-    telemetry: {
-      menu2d: { avgFps: 56, status: 'Playable' },
-      world3d: {
-        status: 'Ingame (Rough)',
-        supportsFrameGen: false,
-        rtOff: {
-          nativeAvg: 19,
-          native1Pct: 10,
-          upscaledAvg: 19,
-          upscaled1Pct: 10,
-          vramGb: 11.1,
-        },
-        rtOn: {
-          supported: false,
-          nativeAvg: 0,
-          native1Pct: 0,
-          upscaledAvg: 0,
-          upscaled1Pct: 0,
-          vramGb: 11.1,
-        },
-      },
-    },
-    vendorAffinity: { NVIDIA: 0.96, AMD: 1.03, Intel: 0.9, Handheld: 0.9 },
-    history: [
-      { date: 'Dec 01', score: 18.0, fps3d: 0 },
-      { date: 'Dec 04', score: 27.5, fps3d: 6 },
-      { date: 'Dec 07', score: 36.2, fps3d: 11 },
-      { date: 'Dec 10', score: 42.8, fps3d: 15 },
-      { date: 'Dec 13', score: 48.2, fps3d: 19 },
-    ],
-    knownBugs: [
-      {
-        id: 'fz-1',
-        category: 'GFX',
-        severity: 'High',
-        summary: 'Water refraction shader compiles as flat cyan plane until async pipeline warms up.',
-      },
-      {
-        id: 'fz-2',
-        category: 'CRASH',
-        severity: 'High',
-        summary: 'Memory leak in command pool reset crashes after ~11 minutes in downtown Vice City.',
-      },
-    ],
-  },
-  {
-    id: 'hyperrage-private',
-    name: 'HyperRAGE-Private',
-    version: 'claimed v1.0-rc2',
-    maintainer: 'closed-discord-dev',
-    summary:
-      'Self-reported closed-source recompilation claiming near-60 FPS 3D gameplay. Zero reproducible public binaries or independent verification.',
-    tier: 'unverified',
-    quarantineNote: 'UNREPLICATED CLAIM: Only 4 self-reported logs, no reproducible source/hash, suspected 2D-menu / upscaled capture cherry-picking.',
-    architecture: 'C++ Static Recompilation',
-    repoStatus: 'Private / Closed',
-    hardware: ['NVIDIA', 'Windows'],
-    testersCount: 4,
-    sampleCount: 6,
-    lastUpdated: '2026-12-13T04:10:00Z',
-    lastUpdatedLabel: '21h ago',
-    subMetrics: {
-      bootMenus: 90,
-      renderingLighting: 70,
-      frameRate3d: 82,
-      audioInput: 68,
-      stabilitySaves: 45,
-    },
-    shadersTranslated: 23800,
-    shadersTotal: 26500,
-    saveSupport: 'Quicksave Only',
-    lightingAccuracy: 'Moderate (Baked GI)',
-    linuxSupportNote: 'Unverified; author states Windows 11 x64 only',
-    minSystemRamGb: 32,
-    medianCrashFreeMins: 19,
-    telemetry: {
-      menu2d: { avgFps: 120, status: 'Playable' },
-      world3d: {
-        status: 'Early Playable',
-        supportsFrameGen: true,
-        rtOff: {
-          nativeAvg: 56,
-          native1Pct: 22,
-          upscaledAvg: 84,
-          upscaled1Pct: 36,
-          vramGb: 14.2,
-        },
-        rtOn: {
-          supported: true,
-          nativeAvg: 38,
-          native1Pct: 14,
-          upscaledAvg: 59,
-          upscaled1Pct: 24,
-          vramGb: 18.4,
-        },
-      },
-    },
-    vendorAffinity: { NVIDIA: 1.0, AMD: 0.5, Intel: 0.4, Handheld: 0.3 },
-    history: [
-      { date: 'Dec 07', score: 62.0, fps3d: 44 },
-      { date: 'Dec 10', score: 68.5, fps3d: 51 },
-      { date: 'Dec 13', score: 70.7, fps3d: 56 },
-    ],
-    knownBugs: [
-      {
-        id: 'hr-1',
-        category: 'SEC',
-        severity: 'High',
-        summary: 'Closed-source binary claims cannot be audited; do NOT run unverified Discord executables.',
-      },
-      {
-        id: 'hr-2',
-        category: 'GFX',
-        severity: 'Medium',
-        summary: 'Submitted frame-time graph shows suspicious 60-second capture loop; awaiting independent lab run.',
-      },
-    ],
-  },
-  {
-    id: 'vice60-wrapper-flagged',
-    name: 'Vice60-Repack-Claim',
-    version: 'flagged-binary',
-    maintainer: 'anonymous-mirror',
-    summary:
-      'Quarantined listing tracking fraudulent "60 FPS Instant Repack" claims circulating on social threads. Zero verified 3D output.',
-    tier: 'unverified',
-    quarantineNote: 'SECURITY QUARANTINE: Associated mirror links flagged for info-stealer / fake installer payloads. Listed strictly for scam tracking.',
-    architecture: 'DX12 Shader Translation',
-    repoStatus: 'Private / Closed',
-    hardware: ['Windows'],
-    testersCount: 2,
-    sampleCount: 2,
-    lastUpdated: '2026-12-10T15:00:00Z',
-    lastUpdatedLabel: '3d ago',
-    subMetrics: {
-      bootMenus: 30,
-      renderingLighting: 0,
-      frameRate3d: 0,
-      audioInput: 10,
-      stabilitySaves: 0,
-    },
-    shadersTranslated: 0,
-    shadersTotal: 26500,
-    saveSupport: 'Volatile / None',
-    lightingAccuracy: 'Minimal',
-    linuxSupportNote: 'Not applicable — quarantined scam alert entry',
-    minSystemRamGb: 16,
-    medianCrashFreeMins: 0,
-    telemetry: {
-      menu2d: { avgFps: 30, status: 'Boot Only' },
-      world3d: {
-        status: 'Menu Only',
-        supportsFrameGen: false,
-        rtOff: {
-          nativeAvg: 0,
-          native1Pct: 0,
-          upscaledAvg: 0,
-          upscaled1Pct: 0,
-          vramGb: 0,
-        },
-        rtOn: {
-          supported: false,
-          nativeAvg: 0,
-          native1Pct: 0,
-          upscaledAvg: 0,
-          upscaled1Pct: 0,
-          vramGb: 0,
-        },
-      },
-    },
-    history: [
-      { date: 'Dec 08', score: 6.0, fps3d: 0 },
-      { date: 'Dec 10', score: 6.0, fps3d: 0 },
-    ],
-    knownBugs: [
-      {
-        id: 'v60-1',
-        category: 'SEC',
-        severity: 'High',
-        summary: 'Multiple threat-intel scanners flagged distributed "repack setup.exe" archives as Lumma/ransomware droppers.',
-      },
-    ],
-  },
-
-  // =========================================================================
-  // TIER 3: ARCHIVED / DMCA TAKEDOWN TOMBSTONES
-  // =========================================================================
-  {
-    id: 'leonida-recomp-tombstone',
-    name: 'Leonida-Recomp (Original)',
-    version: 'v0.4.9-archived',
-    maintainer: 'leonida-dev (removed)',
-    summary:
-      'Pioneering static recompilation repo that demonstrated the first interactive 3D Vice City render on Windows before a massive network takedown.',
-    tier: 'dmca',
-    architecture: 'C++ Static Recompilation',
-    repoStatus: 'DMCA Tombstone',
-    hardware: ['NVIDIA', 'AMD', 'Windows'],
-    testersCount: 94,
-    sampleCount: 310,
-    lastUpdated: '2026-11-24T17:42:00Z',
-    lastUpdatedLabel: 'Nov 24, 2026',
-    subMetrics: {
-      bootMenus: 85,
-      renderingLighting: 46,
-      frameRate3d: 32,
-      audioInput: 52,
-      stabilitySaves: 30,
-    },
-    shadersTranslated: 14200,
-    shadersTotal: 26500,
-    saveSupport: 'Volatile / None',
-    lightingAccuracy: 'Partial (Shadow Artifacts)',
-    linuxSupportNote: 'Archived pre-Linux milestone',
-    minSystemRamGb: 32,
-    medianCrashFreeMins: 9,
-    telemetry: {
-      menu2d: { avgFps: 30, status: 'Playable' },
-      world3d: {
-        status: 'Archived',
-        supportsFrameGen: false,
-        rtOff: {
-          nativeAvg: 11,
-          native1Pct: 5,
-          upscaledAvg: 11,
-          upscaled1Pct: 5,
-          vramGb: 15.4,
-        },
-        rtOn: {
-          supported: false,
-          nativeAvg: 0,
-          native1Pct: 0,
-          upscaledAvg: 0,
-          upscaled1Pct: 0,
-          vramGb: 15.4,
-        },
-      },
-    },
-    history: [
-      { date: 'Nov 21', score: 11.0, fps3d: 0 },
-      { date: 'Nov 22', score: 26.5, fps3d: 0 },
-      { date: 'Nov 23', score: 40.8, fps3d: 7 },
-      { date: 'Nov 24', score: 46.1, fps3d: 11 },
-    ],
-    knownBugs: [
-      {
-        id: 'lr-1',
-        category: 'CRASH',
-        severity: 'High',
-        summary: 'Repository disabled by GitHub DMCA network sweep; historical telemetry retained for archive only.',
-      },
-    ],
-    dmca: {
-      takedownDate: '2026-11-24',
-      authority: 'Take-Two Interactive Legal (DMCA §512)',
-      forksImpacted: 3007,
-      reason: 'Repository network contained copyrighted symbol dumps and SDK headers alongside recompiler passes.',
-      successorIds: ['vicelayer-rs', 'scarlet-recomp'],
-    },
-  },
-  {
-    id: 'belobug-x64-tombstone',
-    name: 'Belobug-X64',
-    version: 'v0.6.0-removed',
-    maintainer: 'belobug (suspended)',
-    summary:
-      'Former #1 DX12 runtime bridge that pushed 2D menus to 52 FPS and unlocked first free-roam driving before sudden account & repo removal.',
-    tier: 'dmca',
-    architecture: 'DX12 Shader Translation',
-    repoStatus: 'DMCA Tombstone',
-    hardware: ['NVIDIA', 'AMD', 'Windows'],
-    testersCount: 71,
-    sampleCount: 245,
-    lastUpdated: '2026-11-27T13:15:00Z',
-    lastUpdatedLabel: 'Nov 27, 2026',
-    subMetrics: {
-      bootMenus: 89,
-      renderingLighting: 56,
-      frameRate3d: 44,
-      audioInput: 64,
-      stabilitySaves: 42,
-    },
-    shadersTranslated: 19100,
-    shadersTotal: 26500,
-    saveSupport: 'Quicksave Only',
-    lightingAccuracy: 'Moderate (Baked GI)',
-    linuxSupportNote: 'Archived pre-VKD3D effort',
-    minSystemRamGb: 32,
-    medianCrashFreeMins: 18,
-    telemetry: {
-      menu2d: { avgFps: 52, status: 'Playable' },
-      world3d: {
-        status: 'Archived',
-        supportsFrameGen: false,
-        rtOff: {
-          nativeAvg: 18,
-          native1Pct: 9,
-          upscaledAvg: 18,
-          upscaled1Pct: 9,
-          vramGb: 13.8,
-        },
-        rtOn: {
-          supported: false,
-          nativeAvg: 0,
-          native1Pct: 0,
-          upscaledAvg: 0,
-          upscaled1Pct: 0,
-          vramGb: 13.8,
-        },
-      },
-    },
-    history: [
-      { date: 'Nov 22', score: 20.0, fps3d: 0 },
-      { date: 'Nov 24', score: 38.2, fps3d: 9 },
-      { date: 'Nov 26', score: 50.4, fps3d: 15 },
-      { date: 'Nov 27', score: 56.4, fps3d: 18 },
-    ],
-    knownBugs: [
-      {
-        id: 'bb-1',
-        category: 'CRASH',
-        severity: 'High',
-        summary: 'Maintainer account and repository removed for platform Terms of Service violation on Nov 27, 2026.',
-      },
-    ],
-    dmca: {
-      takedownDate: '2026-11-27',
-      authority: 'GitHub Trust & Safety (ToS Removal)',
-      forksImpacted: 842,
-      reason: 'Entire account and primary repo network removed; clean-room shader work continued independently.',
-      successorIds: ['victory-nv', 'proton-leonida'],
-    },
-  },
-]
+export const EXECUTABLE_DROP_DATE = INITIAL_LIVE_DATASET.meta.exeReleasedAt
+export const INITIAL_BUILDS = INITIAL_LIVE_DATASET.builds
+export const INITIAL_CHANGE_FEED = INITIAL_LIVE_DATASET.changeFeed
+export const OFFICIAL_RADAR_ITEMS = INITIAL_LIVE_DATASET.officialRadar
 
 export const GPU_PROFILES: GpuProfile[] = [
   {
@@ -963,7 +171,7 @@ export const GPU_PROFILES: GpuProfile[] = [
     id: 'rtx-4070',
     name: 'NVIDIA RTX 4070',
     vendor: 'NVIDIA',
-    tierLabel: 'Midrange Baseline',
+    tierLabel: 'PortWatch Lab Baseline',
     vramGb: 12,
     perfMultiplier: 1.0,
     rtMultiplier: 1.0,
@@ -1040,141 +248,18 @@ export const GPU_PROFILES: GpuProfile[] = [
   },
 ]
 
-export const INITIAL_CHANGE_FEED: ChangeFeedEvent[] = [
-  {
-    id: 'evt-1',
-    type: 'score_jump',
-    timestamp: '2026-12-13T22:15:00Z',
-    relativeTime: '3h ago',
-    buildId: 'vicelayer-rs',
-    buildName: 'ViceLayer-RS',
-    title: 'Async SPIR-V pipeline cuts causeway traversal stutter by 38%',
-    detail: 'v0.14.2-nightly moves remaining 620 foliage & wet-road shaders off the main render thread, lifting Lab Verified score to 77.3.',
-    deltaLabel: '+5.2 pts · +3 FPS 3D',
-    deltaPositive: true,
-  },
-  {
-    id: 'evt-2',
-    type: 'benchmark',
-    timestamp: '2026-12-13T18:40:00Z',
-    relativeTime: '7h ago',
-    buildId: 'victory-nv',
-    buildName: 'VIctory-NV',
-    title: '42 replicated RTX 5070 / 4070 runs logged with DLSS 4 FG',
-    detail: '3D Open-World averages hit 42 FPS native / 64 FPS upscaled+FG on reference 1440p hardware, though mission checkpoint saves remain flaky.',
-    deltaLabel: '+42 lab runs',
-    deltaPositive: true,
-  },
-  {
-    id: 'evt-3',
-    type: 'score_jump',
-    timestamp: '2026-12-13T14:20:00Z',
-    relativeTime: '11h ago',
-    buildId: 'proton-leonida',
-    buildName: 'Proton-Leonida (VKD3D-VI)',
-    title: 'Mesa 26.3 RADV mesh pass trims VRAM to 10.1 GB & hits 64m median stability',
-    detail: 'Longest crash-free session length across all Lab Verified builds; 1% lows now hold 26 FPS native at 1440p.',
-    deltaLabel: '+3.6 pts · -1.4 GB VRAM',
-    deltaPositive: true,
-  },
-  {
-    id: 'evt-4',
-    type: 'repo_status',
-    timestamp: '2026-12-12T21:10:00Z',
-    relativeTime: '1d ago',
-    buildId: 'pocketvice-lite',
-    buildName: 'PocketVice-Lite',
-    title: 'Crossed 25+ independent testers — promoted to Lab Verified',
-    detail: '41 testers replicated 28–34 FPS (upscaled) on ROG Ally X and Legion Go 2 at 1080p under 6.8 GB VRAM budget.',
-    deltaLabel: 'LAB VERIFIED',
-    deltaPositive: true,
-  },
-  {
-    id: 'evt-5',
-    type: 'repo_status',
-    timestamp: '2026-12-12T10:15:00Z',
-    relativeTime: '1d ago',
-    buildId: 'hyperrage-private',
-    buildName: 'HyperRAGE-Private',
-    title: 'Quarantined pending independent telemetry audit',
-    detail: 'Developer submitted 56 FPS 3D claims without reproducible build hashes; quarantined from official rankings until 25+ lab testers replicate.',
-    deltaLabel: 'QUARANTINED',
-    deltaPositive: false,
-  },
-  {
-    id: 'evt-6',
-    type: 'dmca',
-    timestamp: '2026-11-27T13:15:00Z',
-    relativeTime: 'Nov 27',
-    buildId: 'belobug-x64-tombstone',
-    buildName: 'Belobug-X64',
-    title: 'TOMBSTONE: Account & repository network removed (842 forks offline)',
-    detail: 'Removed under GitHub Terms of Service while ranked #1. Clean-room shader translation resumed under independent repos.',
-    deltaLabel: '842 forks disabled',
-    deltaPositive: false,
-    successorNames: ['VIctory-NV', 'Proton-Leonida'],
-  },
-  {
-    id: 'evt-7',
-    type: 'dmca',
-    timestamp: '2026-11-24T17:42:00Z',
-    relativeTime: 'Nov 24',
-    buildId: 'leonida-recomp-tombstone',
-    buildName: 'Leonida-Recomp (Original)',
-    title: 'TOMBSTONE: Take-Two DMCA takedown sweeps 3,007 forks in one wave',
-    detail: 'Original recompilation repo disabled due to included leaked symbol metadata. Triggered industry-wide shift to clean-room Rust & LLVM loaders.',
-    deltaLabel: '3,007 repos removed',
-    deltaPositive: false,
-    successorNames: ['ViceLayer-RS', 'ScarletRecomp-X64'],
-  },
-]
-
-export const OFFICIAL_RADAR_ITEMS: OfficialRadarItem[] = [
-  {
-    id: 'rad-1',
-    date: 'Dec 09, 2026',
-    source: 'Rockstar Launcher / SteamDB',
-    confidence: 'Datamine',
-    headline: 'Encrypted depot branch "rgl_pc_qa_09" updated twice in 48 hours',
-    detail: 'Rockstar Games Launcher manifest added DX12 agility SDK redistributable hooks and PC-specific BattlEye anti-cheat stub flags.',
-  },
-  {
-    id: 'rad-2',
-    date: 'Dec 04, 2026',
-    source: 'GitHub DMCA Public Repository',
-    confidence: 'Confirmed Filing',
-    headline: 'Take-Two DMCA filings explicitly cite "upcoming PC release"',
-    detail: 'Ten formal takedown notices filed against early recomp repositories referenced commercial harm to Rockstar’s planned Windows version.',
-  },
-  {
-    id: 'rad-3',
-    date: 'Oct 13, 2026',
-    source: 'GamesBeat Industry Report',
-    confidence: 'Industry Report',
-    headline: 'Official PC launch reportedly targeting Q1–Q2 2027 window',
-    detail: 'Multiple publishing sources indicate a shorter console-to-PC gap than GTA V or RDR2, though Rockstar has not announced an official date.',
-  },
-  {
-    id: 'rad-4',
-    date: 'Dec 11, 2026',
-    source: 'NVIDIA Driver 585.xx Strings',
-    confidence: 'Rumor',
-    headline: 'Unverified app-profile entry for "GTA6.exe" spotted in beta driver table',
-    detail: 'Contains DLSS 4 Multi-Frame Generation profile bitmask; could be early pre-certification QA prep.',
-  },
-]
-
+// Default starter watchlist pointing to real leading PortWatch Lab builds
 export const DEFAULT_DEMO_WATCHLIST: WatchlistEntry[] = [
   {
-    buildId: 'vicelayer-rs',
-    starredAt: '2026-12-04T15:00:00Z',
-    baselineScore: 61.0,
-    baselineFps3d: 25,
+    buildId: 'vodka',
+    starredAt: '2026-12-06T12:00:00Z',
+    baselineScore: 81.4,
+    baselineFps3d: 24,
   },
   {
-    buildId: 'proton-leonida',
-    starredAt: '2026-12-04T15:00:00Z',
-    baselineScore: 58.6,
-    baselineFps3d: 24,
+    buildId: 'cnf',
+    starredAt: '2026-12-04T12:00:00Z',
+    baselineScore: 79.2,
+    baselineFps3d: 22,
   },
 ]

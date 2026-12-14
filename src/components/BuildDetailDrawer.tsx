@@ -5,6 +5,7 @@ import {
   Check,
   Clock,
   Cpu,
+  ExternalLink,
   GitCompareArrows,
   HardDrive,
   PlusCircle,
@@ -22,12 +23,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { SCORE_WEIGHTS, computePlayabilityScore } from '../data/builds'
+import { SCORE_WEIGHTS, getBuildPlayabilityScore } from '../data/builds'
 import type { PortBuild, SubMetrics } from '../types/telemetry'
 
 interface BuildDetailDrawerProps {
   build: PortBuild
   allBuilds: PortBuild[]
+  rtOn: boolean
   isStarred: boolean
   isCompared: boolean
   compareFull: boolean
@@ -44,11 +46,13 @@ const BUG_CATEGORY_STYLES: Record<string, string> = {
   AUDIO: 'bg-white/[0.08] text-[#C4CFE2] border-white/[0.15]',
   SAVE: 'bg-[#F59E0B]/12 text-[#FBBF24] border-[#F59E0B]/25',
   SEC: 'bg-[#FF2A85]/20 text-[#FF8CB9] border-[#FF2A85]/40',
+  INFO: 'bg-white/[0.06] text-[#A8B4CA] border-white/[0.12]',
 }
 
 export function BuildDetailDrawer({
   build,
   allBuilds,
+  rtOn,
   isStarred,
   isCompared,
   compareFull,
@@ -57,9 +61,13 @@ export function BuildDetailDrawer({
   onLogReport,
   onSelectSuccessor,
 }: BuildDetailDrawerProps) {
-  const score = computePlayabilityScore(build.subMetrics)
-  const shaderPct = Math.round((build.shadersTranslated / build.shadersTotal) * 1000) / 10
+  const score = getBuildPlayabilityScore(build, rtOn)
   const metricKeys = Object.keys(SCORE_WEIGHTS) as (keyof SubMetrics)[]
+  const featureEntries = build.visualFeatures
+    ? Object.entries(build.visualFeatures).filter(([, v]) => typeof v === 'number')
+    : []
+  const vendorEntries = build.byVendor ? Object.entries(build.byVendor) : []
+  const osEntries = build.byOs ? Object.entries(build.byOs) : []
 
   return (
     <div className="animate-drawer border-t border-white/[0.07] bg-[#0B0E15] px-4 py-5 sm:px-6">
@@ -71,17 +79,17 @@ export function BuildDetailDrawer({
       )}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left: 30-Day Progress Chart + Sub-Metrics Breakdown */}
+        {/* Left: Progress Chart + Real Visual Subsystems & Sub-Metrics */}
         <div className="space-y-4 lg:col-span-7">
-          {/* 30-day Recharts Progress Graph */}
+          {/* Scene & Build Trajectory Graph */}
           <div className="rounded-xl border border-white/[0.06] bg-[#11141E] p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h4 className="font-display text-sm font-semibold text-[#F1F5FB]">
-                  30-Day Telemetry Progression
+                  Community Telemetry Progression
                 </h4>
                 <p className="text-xs text-[#7F8BA4]">
-                  Unified playability score vs. 3D open-world native FPS (1440p RT-Off)
+                  Lab playability score (RT {rtOn ? 'On' : 'Off'}) &amp; measured 3D FPS trajectory
                 </p>
               </div>
               <div className="flex items-center gap-4 font-telemetry text-[11px]">
@@ -125,7 +133,7 @@ export function BuildDetailDrawer({
                   <YAxis
                     yAxisId="fps"
                     orientation="right"
-                    domain={[0, 70]}
+                    domain={[0, 45]}
                     tick={{ fill: '#FF6AA8', fontSize: 11, fontFamily: 'JetBrains Mono' }}
                     axisLine={false}
                     tickLine={false}
@@ -164,14 +172,57 @@ export function BuildDetailDrawer({
             </div>
           </div>
 
-          {/* 5 Weighted Sub-Metrics */}
+          {/* Real Measured Vendor & OS Splits (from PortWatch Lab community.json) */}
+          {(vendorEntries.length > 0 || osEntries.length > 0) && (
+            <div className="rounded-xl border border-white/[0.06] bg-[#11141E] p-4">
+              <h4 className="font-display text-sm font-semibold text-[#F1F5FB]">
+                Measured Community Lab Splits (Hardware &amp; OS)
+              </h4>
+              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {vendorEntries.map(([vendor, data]) => (
+                  <div
+                    key={vendor}
+                    className="rounded-lg border border-white/[0.05] bg-[#0A0D14] p-2.5"
+                  >
+                    <span className="font-telemetry text-[10px] uppercase text-[#7D89A1]">
+                      {vendor}
+                    </span>
+                    <p className="mt-1 font-telemetry text-sm font-bold text-[#00F0FF]">
+                      {data.fps} FPS
+                    </p>
+                    <p className="font-telemetry text-[10px] text-[#6B778F]">
+                      {data.reports} lab runs
+                    </p>
+                  </div>
+                ))}
+                {osEntries.map(([osName, data]) => (
+                  <div
+                    key={osName}
+                    className="rounded-lg border border-white/[0.05] bg-[#0A0D14] p-2.5"
+                  >
+                    <span className="font-telemetry text-[10px] uppercase text-[#7D89A1]">
+                      {osName}
+                    </span>
+                    <p className="mt-1 font-telemetry text-sm font-bold text-[#34D399]">
+                      {data.fps} FPS
+                    </p>
+                    <p className="font-telemetry text-[10px] text-[#6B778F]">
+                      {data.reports} lab runs
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 5 Weighted Sub-Metrics + Real 11-Feature Visual Matrix */}
           <div className="rounded-xl border border-white/[0.06] bg-[#11141E] p-4">
             <div className="mb-3 flex items-center justify-between">
               <h4 className="font-display text-sm font-semibold text-[#F1F5FB]">
-                Weighted Playability Breakdown
+                Playability &amp; Visual Subsystem Breakdown
               </h4>
               <span className="font-telemetry text-xs font-semibold text-[#00F0FF]">
-                {score.toFixed(1)} / 100.0 pts
+                Lab Score: {score.toFixed(1)} / 100
               </span>
             </div>
             <div className="space-y-2.5">
@@ -179,7 +230,6 @@ export function BuildDetailDrawer({
                 const meta = SCORE_WEIGHTS[key]
                 const val = build.subMetrics[key]
                 const maxPts = Math.round(meta.weight * 100)
-                const earnedPts = (val * meta.weight).toFixed(1)
                 return (
                   <div key={key} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
@@ -189,12 +239,7 @@ export function BuildDetailDrawer({
                           ({maxPts}% wt)
                         </span>
                       </span>
-                      <span className="font-telemetry text-xs text-[#E8EDF5]">
-                        {val}%{' '}
-                        <span className="text-[#7D89A1]">
-                          · {earnedPts}/{maxPts}
-                        </span>
-                      </span>
+                      <span className="font-telemetry text-xs text-[#E8EDF5]">{val}%</span>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
                       <div
@@ -210,17 +255,62 @@ export function BuildDetailDrawer({
                 )
               })}
             </div>
+
+            {featureEntries.length > 0 && (
+              <div className="mt-4 border-t border-white/[0.06] pt-3.5">
+                <p className="mb-2 font-telemetry text-[10px] uppercase tracking-wider text-[#7D89A1]">
+                  Tester-Rated Rendering Subsystems (PortWatch Lab)
+                </p>
+                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                  {featureEntries.map(([feat, val]) => {
+                    const pct = Math.round(val * 100)
+                    return (
+                      <div
+                        key={feat}
+                        className="flex items-center justify-between rounded bg-[#0A0D14] px-2.5 py-1.5 font-telemetry text-[11px]"
+                      >
+                        <span className="capitalize text-[#94A0B8]">{feat}</span>
+                        <span
+                          className={
+                            pct >= 80
+                              ? 'font-semibold text-[#34D399]'
+                              : pct >= 60
+                                ? 'text-[#00F0FF]'
+                                : 'text-[#FF7AB4]'
+                          }
+                        >
+                          {pct}%
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Right: Architecture, Known Bugs / DMCA Info, & Actions */}
+        {/* Right: Repository Metadata, Known Notes / DMCA Info, & Actions */}
         <div className="flex flex-col justify-between gap-4 lg:col-span-5">
           <div className="space-y-4">
-            {/* Architecture & Spec Grid */}
             <div className="rounded-xl border border-white/[0.06] bg-[#11141E] p-4">
-              <h4 className="font-display text-sm font-semibold text-[#F1F5FB]">
-                Build Architecture &amp; Telemetry Specs
-              </h4>
+              <div className="flex items-start justify-between gap-2">
+                <h4 className="font-display text-sm font-semibold text-[#F1F5FB]">
+                  Repository &amp; Lab Specs
+                </h4>
+                {build.repoUrl && (
+                  <a
+                    href={build.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded border border-[#00F0FF]/30 bg-[#00F0FF]/10 px-2 py-0.5 font-telemetry text-[10px] font-semibold text-[#00F0FF] hover:bg-[#00F0FF]/20"
+                  >
+                    <span>Source Repo</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
+
               <p className="mt-1.5 text-xs leading-relaxed text-[#94A0B8]">
                 {build.summary}
               </p>
@@ -241,67 +331,82 @@ export function BuildDetailDrawer({
                     Lab Samples
                   </span>
                   <p className="mt-1 text-xs font-medium text-[#E8EDF5]">
-                    {build.testersCount} testers · {build.sampleCount} runs
+                    {build.testersCount.toLocaleString()} testers ·{' '}
+                    {build.sampleCount.toLocaleString()} runs
                   </p>
                 </div>
                 <div className="rounded-lg bg-[#0A0D14] p-2.5">
                   <span className="flex items-center gap-1.5 text-[10px] uppercase text-[#6B778F]">
                     <Clock className="h-3 w-3 text-[#F59E0B]" />
-                    Median Session
+                    Crash Rate
                   </span>
                   <p className="mt-1 text-xs font-medium text-[#E8EDF5]">
-                    {build.medianCrashFreeMins > 0
-                      ? `${build.medianCrashFreeMins} min crash-free`
-                      : 'N/A (No 3D loop)'}
+                    {build.crashesPerHour != null && build.crashesPerHour > 0
+                      ? `${build.crashesPerHour.toFixed(2)}/hr (~${build.medianCrashFreeMins}m)`
+                      : build.medianCrashFreeMins > 0
+                        ? `~${build.medianCrashFreeMins}m stable`
+                        : 'Not measured'}
                   </p>
                 </div>
                 <div className="rounded-lg bg-[#0A0D14] p-2.5">
                   <span className="flex items-center gap-1.5 text-[10px] uppercase text-[#6B778F]">
                     <HardDrive className="h-3 w-3 text-[#C4CFE2]" />
-                    Save Support
+                    Works Share
                   </span>
-                  <p className="mt-1 font-sans text-xs font-medium text-[#E8EDF5]">
-                    {build.saveSupport}
+                  <p className="mt-1 text-xs font-medium text-[#E8EDF5]">
+                    {build.worksShare != null
+                      ? `${Math.round(build.worksShare * 100)}% reported working`
+                      : build.saveSupport}
                   </p>
                 </div>
               </div>
 
-              {/* Shader translation bar */}
-              <div className="mt-3.5 space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#8B97AF]">D3D12.X Shader Translation</span>
-                  <span className="font-telemetry text-[#E8EDF5]">
-                    {build.shadersTranslated.toLocaleString()} /{' '}
-                    {build.shadersTotal.toLocaleString()} ({shaderPct}%)
-                  </span>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
-                  <div
-                    className="h-full rounded-full bg-[#00F0FF]"
-                    style={{ width: `${shaderPct}%` }}
-                  />
-                </div>
+              <div className="mt-3 space-y-1 font-telemetry text-[11px] text-[#7D89A1]">
+                {build.repoSlug && (
+                  <p>
+                    <strong className="text-[#B3BFD4]">Repo:</strong> {build.repoSlug}
+                    {build.githubStars != null && build.githubStars > 0
+                      ? ` · ★ ${build.githubStars.toLocaleString()}`
+                      : ''}
+                  </p>
+                )}
+                <p>
+                  <strong className="text-[#B3BFD4]">Linux / Proton:</strong>{' '}
+                  {build.linuxSupportNote}
+                </p>
               </div>
-
-              <p className="mt-3 text-[11px] text-[#7D89A1]">
-                <strong className="text-[#B3BFD4]">Linux / Proton:</strong>{' '}
-                {build.linuxSupportNote}
-              </p>
             </div>
 
-            {/* DMCA Record OR Known Bugs */}
+            {/* DMCA Record OR Lab Notes / Blockers */}
             {build.dmca ? (
               <div className="rounded-xl border border-[#FF2A85]/30 bg-[#181018] p-4">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#FF6AA8]">
-                  <ShieldOff className="h-4 w-4 text-[#FF2A85]" />
-                  <span>DMCA Tombstone Record</span>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#FF6AA8]">
+                    <ShieldOff className="h-4 w-4 text-[#FF2A85]" />
+                    <span>Archived / Takedown Record</span>
+                  </div>
+                  {build.dmca.noticeUrl && (
+                    <a
+                      href={build.dmca.noticeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-telemetry text-[10px] text-[#FF8CB9] hover:underline"
+                    >
+                      <span>DMCA Filing</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-[#D8B4C6]">
                   {build.dmca.reason}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-3 font-telemetry text-[11px] text-[#C49DB1]">
                   <span>Date: {build.dmca.takedownDate}</span>
-                  <span>Impact: {build.dmca.forksImpacted.toLocaleString()} repos</span>
+                  {build.dmca.forksImpacted > 0 && (
+                    <span>
+                      Forks impacted: {build.dmca.forksImpacted.toLocaleString()}
+                    </span>
+                  )}
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <span className="text-[11px] text-[#A98899]">Active Successors:</span>
@@ -327,10 +432,10 @@ export function BuildDetailDrawer({
                 <div className="mb-2.5 flex items-center justify-between">
                   <h4 className="flex items-center gap-1.5 font-display text-sm font-semibold text-[#F1F5FB]">
                     <Bug className="h-4 w-4 text-[#FF2A85]" />
-                    <span>Known Bugs &amp; Blockers</span>
+                    <span>Lab Findings &amp; Known Caveats</span>
                   </h4>
                   <span className="font-telemetry text-[11px] text-[#7D89A1]">
-                    {build.knownBugs.length} open
+                    {build.knownBugs.length} logged
                   </span>
                 </div>
                 <ul className="space-y-2">

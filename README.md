@@ -53,9 +53,18 @@ npm run build
 
 ---
 
-## Data Architecture
+## Live Data Architecture & Attribution
 
-All seed telemetry data, GPU hardware profiles, Change Feed events, Official PC Port Radar clues, and weighted scoring utilities are cleanly isolated in [`src/data/builds.ts`](src/data/builds.ts) with TypeScript contracts in [`src/types/telemetry.ts`](src/types/telemetry.ts), making it straightforward to swap in a live JSON API or backend telemetry store later.
+PortWatch VI+ displays **real, current community telemetry** (zero fictional placeholder ports) powered by two synchronized layers:
+
+1. **Client-Side Live Sync (`src/services/liveSync.ts`):** On page load (and via the **Live Sync** button in the top navigation bar), the dashboard fetches fresh live data directly from the public [`4lwayz/portwatch-vi`](https://github.com/4lwayz/portwatch-vi) open-data feeds (`data/community.json` & `data/tracker.json`) and enriches active projects via the public **GitHub REST API** (live star counts, latest push timestamps, and live HTTP `404`/`451` DMCA status).
+2. **Automated 6-Hourly Snapshot Sync (`scripts/sync-live-data.mjs`):** A scheduled GitHub Actions workflow refreshes `src/data/liveSnapshot.json` every 6 hours and automatically redeploys GitHub Pages so visitors get instantaneous first-paint rendering with current real data even before client sync finishes.
+
+To refresh the local snapshot manually at any time:
+
+```bash
+npm run sync-data
+```
 
 ---
 

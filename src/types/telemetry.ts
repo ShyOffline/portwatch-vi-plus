@@ -9,15 +9,19 @@ export type HardwareTag =
   | 'Handheld'
 
 export type ArchitectureType =
+  | 'D3D12 Compatibility Layer'
   | 'Rust Compatibility Layer'
-  | 'C++ Static Recompilation'
-  | 'DX12 Shader Translation'
-  | 'VKD3D-Proton Translation'
-  | 'Zig Vulkan Loader'
+  | 'C++ / HLSL Translation'
+  | 'Static Recompilation'
+  | 'GDK Runtime Shim'
 
-export type SaveSupportLevel = 'Full Local Saves' | 'Quicksave Only' | 'Volatile / None'
+export type SaveSupportLevel = 'Full Local Saves' | 'Quicksave / Partial' | 'Volatile / Unknown'
 
-export type LightingAccuracy = 'High (PBR + GI)' | 'Moderate (Baked GI)' | 'Partial (Shadow Artifacts)' | 'Minimal'
+export type LightingAccuracy =
+  | 'High (PBR + GI)'
+  | 'Close to Console'
+  | 'Partial (Minor Glitches)'
+  | 'Early / Unlit'
 
 export interface SubMetrics {
   bootMenus: number // 0-100 (weight 15%)
@@ -33,17 +37,21 @@ export interface ModeFpsTelemetry {
   upscaledAvg: number
   upscaled1Pct: number
   vramGb: number
+  ramGb?: number
+  fpsRange?: [number, number]
+  labScore?: number
+  reports?: number
 }
 
 export interface BuildHistoryPoint {
-  date: string // e.g. 'Nov 22'
+  date: string
   score: number
   fps3d: number
 }
 
 export interface KnownBug {
   id: string
-  category: 'GFX' | 'MEM' | 'CRASH' | 'AUDIO' | 'SAVE' | 'SEC'
+  category: 'GFX' | 'MEM' | 'CRASH' | 'AUDIO' | 'SAVE' | 'SEC' | 'INFO'
   severity: 'High' | 'Medium' | 'Low'
   summary: string
 }
@@ -53,7 +61,13 @@ export interface DmcaRecord {
   authority: string
   forksImpacted: number
   reason: string
+  noticeUrl?: string | null
   successorIds: string[]
+}
+
+export interface VendorSplit {
+  reports: number
+  fps: number
 }
 
 export interface PortBuild {
@@ -61,16 +75,26 @@ export interface PortBuild {
   name: string
   version: string
   maintainer: string
+  repoSlug?: string | null
+  repoUrl?: string | null
+  githubStars?: number | null
+  githubForks?: number | null
+  githubLanguage?: string | null
   summary: string
   tier: VerificationTier
   quarantineNote?: string
   architecture: ArchitectureType
-  repoStatus: 'Public Clean-Room' | 'Public Mirror' | 'Private / Closed' | 'DMCA Tombstone'
+  repoStatus: 'Active Public Repo' | 'Self-Hosted Git' | 'No Public Repo' | 'Retired' | 'DMCA Tombstone'
   hardware: HardwareTag[]
   testersCount: number
   sampleCount: number
+  withEvidenceCount?: number
+  worksShare?: number | null // 0-1
+  crashesPerHour?: number | null
   lastUpdated: string // ISO date string
   lastUpdatedLabel: string
+  labScoreRtOff?: number | null
+  labScoreRtOn?: number | null
   subMetrics: SubMetrics
   shadersTranslated: number
   shadersTotal: number
@@ -79,13 +103,16 @@ export interface PortBuild {
   linuxSupportNote: string
   minSystemRamGb: number
   medianCrashFreeMins: number
+  byVendor?: Record<string, VendorSplit>
+  byOs?: Record<string, VendorSplit>
+  visualFeatures?: Record<string, number>
   telemetry: {
     menu2d: {
       avgFps: number
       status: 'Playable' | 'Stuttery' | 'Boot Only'
     }
     world3d: {
-      status: 'Early Playable' | 'Ingame (Rough)' | 'Menu Only' | 'Archived'
+      status: 'Lab Playable' | 'Early Playable' | 'Testing' | 'Archived'
       supportsFrameGen: boolean
       rtOff: ModeFpsTelemetry
       rtOn: ModeFpsTelemetry & { supported: boolean }
@@ -108,8 +135,8 @@ export interface GpuProfile {
   vendor: 'NVIDIA' | 'AMD' | 'Intel' | 'Handheld'
   tierLabel: string
   vramGb: number
-  perfMultiplier: number // Relative to RTX 4070 1440p baseline (1.0)
-  rtMultiplier: number // 0 if no hardware RT
+  perfMultiplier: number
+  rtMultiplier: number
   supportsHwRt: boolean
   supportsFrameGen: boolean
   isHandheld?: boolean
@@ -128,6 +155,7 @@ export interface ChangeFeedEvent {
   detail: string
   deltaLabel?: string
   deltaPositive?: boolean
+  externalUrl?: string | null
   successorNames?: string[]
 }
 
@@ -135,9 +163,10 @@ export interface OfficialRadarItem {
   id: string
   date: string
   source: string
-  confidence: 'Confirmed Filing' | 'Datamine' | 'Industry Report' | 'Rumor'
+  confidence: 'Confirmed Filing' | 'News' | 'Industry Report' | 'Security'
   headline: string
   detail: string
+  url?: string | null
 }
 
 export interface WatchlistEntry {
@@ -166,6 +195,33 @@ export interface BenchmarkSubmission {
     saveLoadVerified: boolean
   }
   notes: string
+}
+
+export interface LiveTelemetryMeta {
+  sourceMode: 'live' | 'snapshot'
+  sourceRepo: string
+  syncedAt: string
+  communityUpdated: string | null
+  trackerUpdated: string | null
+  referenceSpec: string
+  exeReleasedAt: string
+  totalTesters: number
+  totalReports: number
+  dmcaNoticeCount: number
+  globalHistory: {
+    date: string
+    leader: number
+    top3: number
+    leaderId: string
+    tracked: number
+  }[]
+}
+
+export interface LiveTelemetryDataset {
+  meta: LiveTelemetryMeta
+  builds: PortBuild[]
+  changeFeed: ChangeFeedEvent[]
+  officialRadar: OfficialRadarItem[]
 }
 
 export type ActiveTab = 'race' | 'estimator' | 'compare' | 'feed' | 'watchlist'

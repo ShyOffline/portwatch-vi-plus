@@ -20,7 +20,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { GPU_PROFILES, computePlayabilityScore } from '../data/builds'
+import { GPU_PROFILES, getBuildPlayabilityScore } from '../data/builds'
 import type { PortBuild } from '../types/telemetry'
 
 interface FpsEstimatorProps {
@@ -162,7 +162,7 @@ export function FpsEstimator({
           Math.round(build.telemetry.menu2d.avgFps * Math.min(1.15, Math.max(0.85, gpuMult))),
         )
 
-        const playability = computePlayabilityScore(build.subMetrics)
+        const playability = getBuildPlayabilityScore(build, wantRt)
         const rankScore =
           avg3dFps * 1.15 +
           low1PctFps * 0.9 +
@@ -193,11 +193,10 @@ export function FpsEstimator({
     compatibleEstimates.length > 0 &&
     compatibleEstimates.every((e) => e.vramOverrunGb > 0)
 
-  const chartData = compatibleEstimates.map((e) => ({
+  const chartData = compatibleEstimates.slice(0, 6).map((e) => ({
     name: e.build.name
-      .replace(' (VKD3D-VI)', '')
-      .replace('ScarletRecomp-X64', 'Scarlet-X64')
-      .replace('PocketVice-Lite', 'PocketVice'),
+      .replace('victory-', 'vic-')
+      .replace('VIctory-', 'VIc-'),
     '2D Menu FPS': e.menu2dFps,
     '3D Avg FPS': e.avg3dFps,
     '3D 1% Low': e.low1PctFps,
@@ -422,7 +421,7 @@ export function FpsEstimator({
                 </p>
                 <p className="mt-0.5 opacity-90">
                   {allVramBottleneck
-                    ? 'Every compatible build exceeds your GPU memory ceiling at these settings—expect severe PCIe paging stutter or DXGI device-lost hangs. Drop to 1080p, disable RT, or use PocketVice-Lite.'
+                    ? 'Every compatible build exceeds your GPU memory ceiling at these settings—expect severe PCIe paging stutter or DXGI device-lost hangs. Drop to 1080p, disable RT, or try vodka / MiniXS.'
                     : 'One or more high-tier builds exceed your GPU VRAM ceiling and will incur frame-time spikes. Prioritize builds with green VRAM headroom below.'}
                 </p>
               </div>
@@ -444,8 +443,9 @@ export function FpsEstimator({
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
               <p>
                 <strong>16 GB System RAM Advisory:</strong> Full-fat shader translation
-                layers allocate 18–24 GB commit charge. 1% lows are penalized on builds
-                recommending 32 GB; <strong>PocketVice-Lite</strong> is tuned for 16 GB rigs.
+                layers allocate high commit charges during warm-up. <strong>MiniXS</strong>{' '}
+                and <strong>vodka</strong> currently show the tightest memory footprints in
+                PortWatch Lab.
               </p>
             </div>
           )}
@@ -464,7 +464,7 @@ export function FpsEstimator({
                   BEST MATCH FOR YOUR RIG
                 </span>
                 <span className="font-telemetry text-xs text-[#8B97AF]">
-                  {computePlayabilityScore(bestMatch.build.subMetrics).toFixed(1)}/100
+                  {getBuildPlayabilityScore(bestMatch.build, rtOn).toFixed(1)}/100
                 </span>
               </div>
 
