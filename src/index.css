@@ -201,6 +201,98 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
+/* Rockstar / GTA VI Architectural 3D Showroom Podium Stage */
+.rs-podium-stage {
+  background:
+    radial-gradient(ellipse 56% 52% at 50% 6%, rgba(255, 178, 198, 0.16) 0%, rgba(233, 99, 199, 0.06) 36%, transparent 72%),
+    radial-gradient(ellipse 40% 35% at 18% 30%, rgba(177, 161, 232, 0.11) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 35% at 82% 35%, rgba(137, 245, 227, 0.09) 0%, transparent 70%),
+    linear-gradient(180deg, #0b0b13 0%, #10101e 56%, #08080f 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 249, 203, 0.08), 0 32px 72px -34px rgba(0, 0, 0, 0.95);
+}
+
+.rs-pedestal-body-gold {
+  background: linear-gradient(
+    90deg,
+    #110c19 0%,
+    #251a30 22%,
+    #352340 46%,
+    #21172c 74%,
+    #0e0a15 100%
+  );
+  box-shadow: 0 22px 44px -12px rgba(0, 0, 0, 0.92), inset 0 12px 24px -10px rgba(255, 178, 198, 0.18);
+}
+
+.rs-pedestal-body-silver {
+  background: linear-gradient(
+    90deg,
+    #0c0d1b 0%,
+    #1a1c34 24%,
+    #292b4c 48%,
+    #181930 76%,
+    #0a0b16 100%
+  );
+  box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.9), inset 0 10px 20px -10px rgba(177, 161, 232, 0.16);
+}
+
+.rs-pedestal-body-aqua {
+  background: linear-gradient(
+    90deg,
+    #090e1c 0%,
+    #13203b 24%,
+    #1d3154 48%,
+    #111c33 76%,
+    #080c17 100%
+  );
+  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.9), inset 0 10px 20px -10px rgba(137, 245, 227, 0.16);
+}
+
+.rs-pedestal-top-gold {
+  background: radial-gradient(ellipse 75% 65% at 50% 42%, #402a49 0%, #241930 58%, #161020 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 249, 203, 0.3),
+    0 3px 0 0 #ffdf80,
+    0 4px 16px rgba(255, 178, 198, 0.45);
+}
+
+.rs-pedestal-top-silver {
+  background: radial-gradient(ellipse 75% 65% at 50% 42%, #323359 0%, #1d1e38 60%, #121326 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(228, 226, 240, 0.28),
+    0 2.5px 0 0 #c9beff,
+    0 4px 14px rgba(177, 161, 232, 0.35);
+}
+
+.rs-pedestal-top-aqua {
+  background: radial-gradient(ellipse 75% 65% at 50% 42%, #1f395e 0%, #142442 60%, #0d1629 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(137, 245, 227, 0.3),
+    0 2.5px 0 0 #89f5e3,
+    0 4px 14px rgba(137, 245, 227, 0.3);
+}
+
+.rs-podium-slot:hover .rs-pedestal-top-gold {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 249, 203, 0.45),
+    0 3px 0 0 #fff9cb,
+    0 6px 24px rgba(255, 178, 198, 0.72);
+}
+
+.rs-podium-slot:hover .rs-pedestal-top-silver {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 2.5px 0 0 #e4defc,
+    0 6px 20px rgba(177, 161, 232, 0.58);
+}
+
+.rs-podium-slot:hover .rs-pedestal-top-aqua {
+  box-shadow:
+    inset 0 1px 0 rgba(137, 245, 227, 0.45),
+    0 2.5px 0 0 #b8fff3,
+    0 6px 20px rgba(137, 245, 227, 0.55);
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

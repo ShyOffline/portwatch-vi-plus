@@ -175,188 +175,296 @@ export function Leaderboard({
           ? 'rs-peach-bar'
           : 'rs-aqua-bar'
 
+    // Classic stepped podium placement on desktop: #2 Left · #1 Center (Tallest) · #3 Right
+    // On mobile (< md), stack in natural #1 -> #2 -> #3 order
+    const slotOrderClass =
+      idx === 0
+        ? 'order-1 md:order-2 z-20'
+        : idx === 1
+          ? 'order-2 md:order-1 z-10'
+          : 'order-3 md:order-3 z-10'
+
+    const pedestalTopClass =
+      idx === 0
+        ? 'rs-pedestal-top-gold'
+        : idx === 1
+          ? 'rs-pedestal-top-silver'
+          : 'rs-pedestal-top-aqua'
+
+    const pedestalBodyClass =
+      idx === 0
+        ? 'rs-pedestal-body-gold h-[66px] md:h-[138px]'
+        : idx === 1
+          ? 'rs-pedestal-body-silver h-[56px] md:h-[96px]'
+          : 'rs-pedestal-body-aqua h-[52px] md:h-[72px]'
+
+    const pedestalTrimGradient =
+      idx === 0
+        ? 'from-[#FFDF80]/20 via-[#FFB2C6] to-[#E963C7]/20'
+        : idx === 1
+          ? 'from-[#B1A1E8]/15 via-[#E4E2F0]/85 to-[#B1A1E8]/15'
+          : 'from-[#89F5E3]/15 via-[#89F5E3]/85 to-[#799FEC]/15'
+
+    const pedestalRankLabel =
+      idx === 0 ? 'CHAMPION' : idx === 1 ? 'RUNNER-UP' : '3RD PLACE'
+
+    const pedestalNumColor =
+      idx === 0
+        ? 'text-[#FFF9CB]/85'
+        : idx === 1
+          ? 'text-[#D9D1F6]/75'
+          : 'text-[#89F5E3]/75'
+
     return (
-      <article
+      <div
         key={build.id}
-        id={`build-row-${build.id}`}
-        onClick={() => onToggleExpand(build.id)}
-        className={`${cardSurface} podium-card relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[24px] p-5 ${
-          isExpanded ? 'ring-2 ring-[#FFB2C6]/65' : ''
-        }`}
+        className={`rs-podium-slot group relative flex flex-col items-center ${slotOrderClass}`}
       >
-        <div>
-          {/* Top Row: Rockstar Pill Rank Badge + Star/Compare */}
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 font-telemetry text-[10px] font-bold uppercase tracking-wider ${
-                idx === 0
-                  ? 'bg-[#FFB2C6] text-[#111117]'
-                  : idx === 1
-                    ? 'bg-[#B1A1E8]/20 text-[#D9D1F6]'
-                    : 'bg-[#89F5E3]/16 text-[#89F5E3]'
-              }`}
-            >
-              {idx === 0 && <Crown className="h-3 w-3" />}
-              {idx === 0 ? '#01 Leader' : `#0${idx + 1}`}
-            </span>
+        {/* Subtle top spotlight halo for #1 Champion */}
+        {idx === 0 && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-6 left-1/2 h-24 w-4/5 -translate-x-1/2 rounded-full bg-gradient-to-b from-[#FFDF80]/22 via-[#FFB2C6]/12 to-transparent blur-2xl"
+          />
+        )}
 
+        {/* Telemetry Card Seated Atop the Pedestal */}
+        <article
+          id={`build-row-${build.id}`}
+          onClick={() => onToggleExpand(build.id)}
+          className={`${cardSurface} podium-card relative z-20 -mb-2 flex w-full cursor-pointer flex-col justify-between overflow-hidden rounded-[22px] p-4 sm:p-5 ${
+            idx === 0
+              ? 'border-[#FFB2C6]/35 shadow-[0_26px_58px_-20px_rgba(0,0,0,0.95),0_0_32px_-12px_rgba(255,178,198,0.3)]'
+              : ''
+          } ${isExpanded ? 'ring-2 ring-[#FFB2C6]/75' : ''}`}
+        >
+          {/* Thin top Art Deco sunset hairline on #1 */}
+          {idx === 0 && (
             <div
-              className="flex items-center gap-1"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                id={`row-star-${build.id}`}
-                type="button"
-                title={isStarred ? 'Remove from Watchlist' : 'Star to Watchlist'}
-                onClick={() => onToggleStar(build)}
-                className={`rounded-full p-1.5 transition-colors ${
-                  isStarred
-                    ? 'bg-[#FFDF80]/18 text-[#FFDF80]'
-                    : 'text-[#8A89A6] hover:bg-white/[0.08] hover:text-[#FFF9CB]'
-                }`}
-              >
-                <Star className={`h-3.5 w-3.5 ${isStarred ? 'fill-[#FFDF80]' : ''}`} />
-              </button>
-              <button
-                id={`row-compare-${build.id}`}
-                type="button"
-                disabled={!isCompared && compareIds.length >= 3}
-                onClick={() => onToggleCompare(build.id)}
-                className={`rounded-full p-1.5 transition-colors disabled:opacity-30 ${
-                  isCompared
-                    ? 'bg-[#FFB2C6]/20 text-[#FFB2C6]'
-                    : 'text-[#8A89A6] hover:bg-white/[0.08] hover:text-[#FFF9CB]'
-                }`}
-              >
-                {isCompared ? (
-                  <Check className="h-3.5 w-3.5" />
-                ) : (
-                  <GitCompareArrows className="h-3.5 w-3.5" />
-                )}
-              </button>
-            </div>
-          </div>
+              aria-hidden="true"
+              className="rs-sunset-bar pointer-events-none absolute inset-x-0 top-0 h-[3px]"
+            />
+          )}
 
-          {/* Identity + Big Warm Cream Art Deco Score */}
-          <div className="mt-4 flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              {build.avatarUrl ? (
-                <img
-                  src={build.avatarUrl}
-                  alt={build.name}
-                  className="h-11 w-11 shrink-0 rounded-2xl object-cover ring-1 ring-white/20"
-                />
-              ) : (
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#2f2e52] font-artdeco text-lg font-bold text-[#FFF9CB]">
-                  {build.name.slice(0, 2).toUpperCase()}
-                </span>
-              )}
-              <div className="min-w-0">
-                <h3 className="truncate font-artdeco text-2xl font-extrabold text-[#FFF9CB]">
-                  {build.name}
-                </h3>
-                <div className="mt-1 flex items-center gap-1.5">
-                  {build.latestRelease?.tag && (
-                    <span className="rounded-full bg-[#EEFF99]/16 px-2 py-0.5 font-telemetry text-[10px] font-semibold text-[#EEFF99]">
-                      {build.latestRelease.tag}
-                    </span>
+          <div>
+            {/* Top Row: Rockstar Pill Rank Badge + Star/Compare */}
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 font-telemetry text-[10px] font-bold uppercase tracking-wider ${
+                  idx === 0
+                    ? 'bg-[#FFB2C6] text-[#111117]'
+                    : idx === 1
+                      ? 'bg-[#B1A1E8]/22 text-[#E4E2F0]'
+                      : 'bg-[#89F5E3]/16 text-[#89F5E3]'
+                }`}
+              >
+                {idx === 0 && <Crown className="h-3 w-3" />}
+                {idx === 0 ? '#01 Leader' : `#0${idx + 1}`}
+              </span>
+
+              <div
+                className="flex items-center gap-1"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  id={`row-star-${build.id}`}
+                  type="button"
+                  title={isStarred ? 'Remove from Watchlist' : 'Star to Watchlist'}
+                  onClick={() => onToggleStar(build)}
+                  className={`rounded-full p-1.5 transition-colors ${
+                    isStarred
+                      ? 'bg-[#FFDF80]/18 text-[#FFDF80]'
+                      : 'text-[#8A89A6] hover:bg-white/[0.08] hover:text-[#FFF9CB]'
+                  }`}
+                >
+                  <Star className={`h-3.5 w-3.5 ${isStarred ? 'fill-[#FFDF80]' : ''}`} />
+                </button>
+                <button
+                  id={`row-compare-${build.id}`}
+                  type="button"
+                  disabled={!isCompared && compareIds.length >= 3}
+                  onClick={() => onToggleCompare(build.id)}
+                  className={`rounded-full p-1.5 transition-colors disabled:opacity-30 ${
+                    isCompared
+                      ? 'bg-[#FFB2C6]/20 text-[#FFB2C6]'
+                      : 'text-[#8A89A6] hover:bg-white/[0.08] hover:text-[#FFF9CB]'
+                  }`}
+                >
+                  {isCompared ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : (
+                    <GitCompareArrows className="h-3.5 w-3.5" />
                   )}
-                  <span className="font-telemetry text-[10px] text-[#A6A5BD]">
-                    {build.lastUpdatedLabel}
+                </button>
+              </div>
+            </div>
+
+            {/* Identity + Big Warm Cream Art Deco Score */}
+            <div className="mt-3.5 flex items-center justify-between gap-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                {build.avatarUrl ? (
+                  <img
+                    src={build.avatarUrl}
+                    alt={build.name}
+                    className={`h-10 w-10 shrink-0 rounded-2xl object-cover ${
+                      idx === 0 ? 'ring-2 ring-[#FFDF80]/55' : 'ring-1 ring-white/20'
+                    }`}
+                  />
+                ) : (
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#2f2e52] font-artdeco text-lg font-bold text-[#FFF9CB]">
+                    {build.name.slice(0, 2).toUpperCase()}
                   </span>
+                )}
+                <div className="min-w-0">
+                  <h3 className="truncate font-artdeco text-2xl font-extrabold text-[#FFF9CB]">
+                    {build.name}
+                  </h3>
+                  <div className="mt-0.5 flex items-center gap-1.5">
+                    {build.latestRelease?.tag && (
+                      <span className="rounded-full bg-[#EEFF99]/16 px-2 py-0.5 font-telemetry text-[10px] font-semibold text-[#EEFF99]">
+                        {build.latestRelease.tag}
+                      </span>
+                    )}
+                    <span className="font-telemetry text-[10px] text-[#A6A5BD]">
+                      {build.lastUpdatedLabel}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="shrink-0 text-right">
-              <div className="font-artdeco text-4xl font-extrabold leading-none text-[#FFF9CB]">
-                {score.toFixed(1)}
-                <span className="text-lg font-bold text-[#FFB2C6]">%</span>
+              <div className="shrink-0 text-right">
+                <div className="font-artdeco text-4xl font-extrabold leading-none text-[#FFF9CB]">
+                  {score.toFixed(1)}
+                  <span className="text-lg font-bold text-[#FFB2C6]">%</span>
+                </div>
+                <span className="font-telemetry text-[10px] text-[#B1A1E8]">
+                  {eff.activeRtOn ? 'RT on' : 'RT off'}
+                </span>
               </div>
-              <span className="font-telemetry text-[10px] text-[#B1A1E8]">
-                {eff.activeRtOn ? 'RT on' : 'RT off'}
-              </span>
+            </div>
+
+            {/* Repo link & Stars */}
+            <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] text-[#A6A5BD]">
+              {build.repoUrl ? (
+                <a
+                  href={build.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex min-w-0 items-center gap-1 font-telemetry hover:text-[#FFF9CB]"
+                >
+                  <span className="truncate">{build.repoSlug}</span>
+                  <ExternalLink className="h-3 w-3 shrink-0 opacity-70" />
+                </a>
+              ) : (
+                <span className="truncate font-telemetry">
+                  {build.repoSlug || 'No public repo'}
+                </span>
+              )}
+              {build.githubStars != null && build.githubStars > 0 && (
+                <span className="shrink-0 font-telemetry text-[#FFDF80]">
+                  ★ {formatStars(build.githubStars)}
+                </span>
+              )}
+            </div>
+
+            {/* 3-Metric Telemetry Block */}
+            <div className="mt-3.5 grid grid-cols-3 gap-2 rounded-2xl bg-[#0c0d1b]/82 p-2.5 text-center font-telemetry">
+              <div>
+                <p className="text-sm font-bold text-[#FFC596]">{eff.avgFps}</p>
+                <p className="text-[10px] text-[#9A99B5]">3D FPS</p>
+              </div>
+              <div className="border-x border-white/[0.08]">
+                <p className="text-sm font-bold text-[#FFF9CB]">
+                  {eff.vramGb > 0 ? `${eff.vramGb}G` : '—'}
+                </p>
+                <p className="text-[10px] text-[#9A99B5]">VRAM</p>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-[#99FFAA]">
+                  {build.crashesPerHour != null ? `${build.crashesPerHour.toFixed(2)}/h` : '—'}
+                </p>
+                <p className="text-[10px] text-[#9A99B5]">Crashes</p>
+              </div>
+            </div>
+
+            {/* Hardware Pills */}
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {build.hardware.slice(0, 4).map((hw) => (
+                <span
+                  key={hw}
+                  className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getHardwarePillStyle(hw)}`}
+                >
+                  {hw}
+                </span>
+              ))}
             </div>
           </div>
 
-          {/* Repo link & Stars */}
-          <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-[#A6A5BD]">
-            {build.repoUrl ? (
-              <a
-                href={build.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex min-w-0 items-center gap-1 font-telemetry hover:text-[#FFF9CB]"
-              >
-                <span className="truncate">{build.repoSlug}</span>
-                <ExternalLink className="h-3 w-3 shrink-0 opacity-70" />
-              </a>
-            ) : (
-              <span className="truncate font-telemetry">
-                {build.repoSlug || 'No public repo'}
-              </span>
-            )}
-            {build.githubStars != null && build.githubStars > 0 && (
-              <span className="shrink-0 font-telemetry text-[#FFDF80]">
-                ★ {formatStars(build.githubStars)}
-              </span>
-            )}
-          </div>
-
-          {/* 3-Metric Telemetry Block */}
-          <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-[#0c0d1b]/80 p-2.5 text-center font-telemetry">
-            <div>
-              <p className="text-sm font-bold text-[#FFC596]">{eff.avgFps}</p>
-              <p className="text-[10px] text-[#9A99B5]">3D FPS</p>
+          {/* Sunset Progress Track & Drawer Hint */}
+          <div className="mt-3.5 border-t border-white/[0.08] pt-3">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
+              <div
+                className={`${barClass} h-full rounded-full`}
+                style={{ width: `${Math.min(100, Math.max(4, score))}%` }}
+              />
             </div>
-            <div className="border-x border-white/[0.08]">
-              <p className="text-sm font-bold text-[#FFF9CB]">
-                {eff.vramGb > 0 ? `${eff.vramGb}G` : '—'}
-              </p>
-              <p className="text-[10px] text-[#9A99B5]">VRAM</p>
-            </div>
-            <div>
-              <p className="text-sm font-bold text-[#99FFAA]">
-                {build.crashesPerHour != null ? `${build.crashesPerHour.toFixed(2)}/h` : '—'}
-              </p>
-              <p className="text-[10px] text-[#9A99B5]">Crashes</p>
+            <div className="mt-2 flex items-center justify-between font-telemetry text-[10px] text-[#A6A5BD]">
+              <span>{build.testersCount.toLocaleString()} testers</span>
+              <span className={isExpanded ? 'text-[#FFB2C6]' : 'text-[#FFF9CB]/85'}>
+                {isExpanded
+                  ? 'Viewing details ▲'
+                  : build.latestRelease
+                    ? 'Changelog & splits ▼'
+                    : 'Inspect splits ▼'}
+              </span>
             </div>
           </div>
+        </article>
 
-          {/* Hardware Pills */}
-          <div className="mt-3.5 flex flex-wrap gap-1.5">
-            {build.hardware.slice(0, 4).map((hw) => (
-              <span
-                key={hw}
-                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getHardwarePillStyle(hw)}`}
-              >
-                {hw}
-              </span>
-            ))}
+        {/* 3D Cylindrical Showroom Pedestal Base */}
+        <div
+          aria-hidden="true"
+          className={`relative mx-auto flex flex-col items-center ${
+            idx === 0 ? 'w-[96%]' : 'w-[92%]'
+          }`}
+        >
+          {/* Elliptical Top Disc with Glowing Metallic/Neon Rim */}
+          <div
+            className={`${pedestalTopClass} relative z-10 h-7 w-full rounded-[50%] transition-shadow duration-300`}
+          >
+            {/* Soft dark contact shadow cast by the card onto the plinth */}
+            <div className="mx-auto mt-1 h-4 w-[78%] rounded-[50%] bg-black/55 blur-[4px]" />
           </div>
-        </div>
 
-        {/* Sunset Progress Track & Drawer Hint */}
-        <div className="mt-4 border-t border-white/[0.08] pt-3">
-          <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]">
+          {/* Vertical Metallic Cylinder Column */}
+          <div
+            className={`${pedestalBodyClass} relative -mt-3.5 flex w-full flex-col items-center justify-center overflow-hidden rounded-b-[16px] border-x border-white/[0.08] md:rounded-b-none`}
+          >
+            {/* Secondary Glowing Rim Accent Line */}
             <div
-              className={`${barClass} h-full rounded-full`}
-              style={{ width: `${Math.min(100, Math.max(4, score))}%` }}
+              className={`absolute inset-x-0 top-3.5 h-[2px] bg-gradient-to-r ${pedestalTrimGradient} opacity-85`}
             />
-          </div>
-          <div className="mt-2 flex items-center justify-between font-telemetry text-[10px] text-[#A6A5BD]">
-            <span>{build.testersCount.toLocaleString()} testers</span>
-            <span className={isExpanded ? 'text-[#FFB2C6]' : 'text-[#FFF9CB]/85'}>
-              {isExpanded
-                ? 'Viewing details ▲'
-                : build.latestRelease
-                  ? 'Changelog & splits ▼'
-                  : 'Inspect splits ▼'}
-            </span>
+
+            {/* Subtle Vertical Cylindrical Highlight Band */}
+            <div className="pointer-events-none absolute inset-y-0 left-[24%] w-10 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+
+            {/* Embossed Art Deco Rank Plaque */}
+            <div className="relative z-10 flex flex-col items-center pt-3.5 text-center leading-none">
+              <span
+                className={`font-artdeco font-extrabold tracking-[0.06em] ${pedestalNumColor} ${
+                  idx === 0 ? 'text-4xl md:text-[54px]' : 'text-3xl md:text-[34px]'
+                }`}
+              >
+                0{idx + 1}
+              </span>
+              <span className="mt-0.5 hidden font-telemetry text-[9px] font-semibold uppercase tracking-[0.26em] text-white/50 md:block">
+                {pedestalRankLabel}
+              </span>
+            </div>
           </div>
         </div>
-      </article>
+      </div>
     )
   }
 
@@ -711,11 +819,99 @@ export function Leaderboard({
         )}
       </div>
 
-      {/* FLAGSHIP 3-COLUMN TONAL ROCKSTAR PODIUM */}
+      {/* VICE CITY ARCHITECTURAL 3D SHOWROOM PODIUM */}
       {showPodiumLayout && (
-        <div className="space-y-3">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {podiumBuilds.map((b, idx) => renderPodiumCard(b, idx))}
+        <div className="space-y-4">
+          <div className="rs-podium-stage relative overflow-hidden rounded-[28px] px-4 pt-6 pb-5 sm:px-7 sm:pt-8 md:pb-0">
+            {/* Overhead Vice City Sunset Spotlight Beam */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-1/2 h-64 w-[520px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#FFB2C6]/16 via-[#FFDF80]/7 to-transparent blur-3xl"
+            />
+
+            {/* Left Architectural Perspective Wing Wall (mirrors dark showroom reference) */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 180 500"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-y-0 left-0 hidden h-full w-24 md:block lg:w-36"
+            >
+              <defs>
+                <linearGradient id="rsWingLeftOuter" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#1b1b30" stopOpacity="0.92" />
+                  <stop offset="100%" stopColor="#0f1020" stopOpacity="0.2" />
+                </linearGradient>
+                <linearGradient id="rsWingLeftInner" x1="0%" y1="0%" x2="100%" y2="10%">
+                  <stop offset="0%" stopColor="#262542" stopOpacity="0.95" />
+                  <stop offset="65%" stopColor="#16162b" stopOpacity="0.88" />
+                  <stop offset="100%" stopColor="#0d0e1c" stopOpacity="0.65" />
+                </linearGradient>
+                <linearGradient id="rsWingTrimL" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#FFB2C6" stopOpacity="0.5" />
+                  <stop offset="55%" stopColor="#B1A1E8" stopOpacity="0.2" />
+                  <stop offset="100%" stopColor="#111117" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              {/* Outer double-slab edge */}
+              <polygon points="0,48 16,58 16,500 0,500" fill="url(#rsWingLeftOuter)" />
+              <line x1="16" y1="58" x2="16" y2="500" stroke="url(#rsWingTrimL)" strokeWidth="1.5" />
+              {/* Main angled wall receding inward */}
+              <polygon points="28,62 152,138 152,500 28,500" fill="url(#rsWingLeftInner)" />
+              <line x1="28" y1="62" x2="28" y2="500" stroke="url(#rsWingTrimL)" strokeWidth="1.5" />
+              <line x1="28" y1="62" x2="152" y2="138" stroke="rgba(255,249,203,0.16)" strokeWidth="1.2" />
+            </svg>
+
+            {/* Right Architectural Perspective Wing Wall */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 180 500"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-24 md:block lg:w-36"
+            >
+              <defs>
+                <linearGradient id="rsWingRightOuter" x1="100%" y1="0%" x2="0%" y2="0%">
+                  <stop offset="0%" stopColor="#1b1b30" stopOpacity="0.92" />
+                  <stop offset="100%" stopColor="#0f1020" stopOpacity="0.2" />
+                </linearGradient>
+                <linearGradient id="rsWingRightInner" x1="100%" y1="0%" x2="0%" y2="10%">
+                  <stop offset="0%" stopColor="#262542" stopOpacity="0.95" />
+                  <stop offset="65%" stopColor="#16162b" stopOpacity="0.88" />
+                  <stop offset="100%" stopColor="#0d0e1c" stopOpacity="0.65" />
+                </linearGradient>
+                <linearGradient id="rsWingTrimR" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#89F5E3" stopOpacity="0.45" />
+                  <stop offset="55%" stopColor="#B1A1E8" stopOpacity="0.2" />
+                  <stop offset="100%" stopColor="#111117" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              {/* Outer double-slab edge */}
+              <polygon points="180,48 164,58 164,500 180,500" fill="url(#rsWingRightOuter)" />
+              <line x1="164" y1="58" x2="164" y2="500" stroke="url(#rsWingTrimR)" strokeWidth="1.5" />
+              {/* Main angled wall receding inward */}
+              <polygon points="152,62 28,138 28,500 152,500" fill="url(#rsWingRightInner)" />
+              <line x1="152" y1="62" x2="152" y2="500" stroke="url(#rsWingTrimR)" strokeWidth="1.5" />
+              <line x1="152" y1="62" x2="28" y2="138" stroke="rgba(255,249,203,0.16)" strokeWidth="1.2" />
+            </svg>
+
+            {/* Stage Top Eyebrow */}
+            <div className="relative z-10 mb-5 flex items-center justify-center gap-3 text-center">
+              <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#FFB2C6]/60 sm:w-14" />
+              <span className="font-telemetry text-[10px] font-bold uppercase tracking-[0.24em] text-[#FFF9CB]/80">
+                Leonida Top 3 Podium · Live Standings
+              </span>
+              <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#FFB2C6]/60 sm:w-14" />
+            </div>
+
+            {/* Stepped 3-Pedestal Stage Grid: #2 Left · #1 Center (Tallest) · #3 Right */}
+            <div className="relative z-10 mx-auto grid max-w-5xl grid-cols-1 items-end gap-6 md:grid-cols-3 md:gap-4 lg:gap-5">
+              {podiumBuilds.map((b, idx) => renderPodiumCard(b, idx))}
+            </div>
+
+            {/* Subtle Showroom Floor Horizon Reflection */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none relative z-20 hidden h-[2px] w-full bg-gradient-to-r from-transparent via-[#FFB2C6]/45 to-transparent md:block"
+            />
           </div>
 
           {expandedPodiumBuild && (
