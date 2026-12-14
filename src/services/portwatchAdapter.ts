@@ -809,8 +809,30 @@ export function transformLiveSnapshot(
     })
   }
 
-  // 3. Build Real Change Feed from live tracker.json news + DMCA filings + recent scout changes
+  // 3. Build Real Change Feed from live GitHub Releases + tracker.json news + DMCA filings + recent scout changes
   const changeFeed: ChangeFeedEvent[] = []
+
+  // Fresh GitHub Releases from active port projects
+  for (const b of builds) {
+    const rel = b.latestRelease
+    const publishedAt = rel?.publishedAt
+    if (b.tier === 'dmca' || !rel || !publishedAt) continue
+    changeFeed.push({
+      id: `rel-${b.id}-${rel.tag}`,
+      type: 'score_jump',
+      timestamp: publishedAt,
+      relativeTime: formatRelativeTime(publishedAt),
+      buildId: b.id,
+      buildName: b.name,
+      title: `Release ${rel.name} published`,
+      detail:
+        rel.highlights[0] ||
+        `New GitHub release ${rel.tag} published on ${b.repoSlug || b.name}.`,
+      deltaLabel: rel.tag,
+      deltaPositive: true,
+      externalUrl: rel.htmlUrl ?? b.repoUrl ?? null,
+    })
+  }
 
   // Top real news updates
   for (const n of (snapshot.news || []).slice(0, 8)) {

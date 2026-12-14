@@ -131,7 +131,11 @@ export function ChangeFeed({ events, onInspectBuild }: ChangeFeedProps) {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 font-telemetry text-[11px] font-medium text-[#00F0FF] hover:underline"
                         >
-                          <span>View official GitHub DMCA filing</span>
+                          <span>
+                            {evt.type === 'dmca'
+                              ? 'View official GitHub DMCA filing'
+                              : 'View release on GitHub'}
+                          </span>
                           <ExternalLink className="h-3 w-3" />
                         </a>
                       </div>

@@ -4,8 +4,8 @@ on:
   push:
     branches: ['main']
   schedule:
-    # Refresh live PortWatch VI + GitHub repo telemetry every 6 hours
-    - cron: '15 */6 * * *'
+    # Refresh live PortWatch VI telemetry, GitHub releases, DMCA filings & news every 2 hours
+    - cron: '15 */2 * * *'
   workflow_dispatch:
 
 permissions:

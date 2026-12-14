@@ -58,7 +58,7 @@ npm run build
 PortWatch VI+ displays **real, current community telemetry** (zero fictional placeholder ports) powered by two synchronized layers:
 
 1. **Client-Side Live Sync (`src/services/liveSync.ts`):** On page load (and via the **Live Sync** button in the top navigation bar), the dashboard fetches fresh live data directly from the public [`4lwayz/portwatch-vi`](https://github.com/4lwayz/portwatch-vi) open-data feeds (`data/community.json` & `data/tracker.json`) and enriches active projects via the public **GitHub REST API** (live star counts, latest push timestamps, and live HTTP `404`/`451` DMCA status).
-2. **Automated 6-Hourly Snapshot Sync (`scripts/sync-live-data.mjs`):** A scheduled GitHub Actions workflow refreshes `src/data/liveSnapshot.json` every 6 hours and automatically redeploys GitHub Pages so visitors get instantaneous first-paint rendering with current real data even before client sync finishes.
+2. **Automated 2-Hourly Snapshot Sync (`scripts/sync-live-data.mjs`):** A scheduled GitHub Actions workflow runs every **2 hours** (`15 */2 * * *`) to refresh `src/data/liveSnapshot.json` with the latest PortWatch Lab data, GitHub Releases & changelogs, live `github/dmca` Take-Two notices, and Google News RSS headlines, then automatically redeploys GitHub Pages.
 
 To refresh the local snapshot manually at any time:
 

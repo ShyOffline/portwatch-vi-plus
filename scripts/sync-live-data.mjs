@@ -1,9 +1,13 @@
 #!/usr/bin/env node
 /**
- * Fetches live real-world GTA VI PC port telemetry from the public
- * 4lwayz/portwatch-vi open-data feeds + live GitHub repository metadata
- * and latest GitHub Releases (tags, release dates, and changelogs),
- * writing a compact snapshot to src/data/liveSnapshot.json.
+ * Runs every 2 hours (via GitHub Actions cron `15 *\/2 * * *`) and locally via `npm run sync-data`.
+ * Pulls live real-world GTA VI PC port telemetry from:
+ *  1. 4lwayz/portwatch-vi public feeds (data/community.json & data/tracker.json)
+ *  2. Live GitHub REST API repo metadata + latest GitHub Releases & changelogs
+ *  3. Live github/dmca repository checks for new Take-Two / Rockstar notices
+ *  4. Live Google News RSS headlines for GTA VI PC port updates & security alerts
+ *
+ * Writes a compact snapshot to src/data/liveSnapshot.json.
  */
 
 import fs from 'node:fs/promises'
@@ -17,13 +21,15 @@ const COMMUNITY_URL =
   'https://raw.githubusercontent.com/4lwayz/portwatch-vi/main/data/community.json'
 const TRACKER_URL =
   'https://raw.githubusercontent.com/4lwayz/portwatch-vi/main/data/tracker.json'
+const GOOGLE_NEWS_RSS_URL =
+  'https://news.google.com/rss/search?q=%22GTA+VI%22+OR+%22GTA+6%22+(%22PC+port%22+OR+recomp+OR+DMCA+OR+vodka+OR+PortWatch)&hl=en-US&gl=US&ceid=US:en'
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || ''
 
 async function fetchJson(url, headers = {}) {
   const res = await fetch(url, {
     headers: {
-      'User-Agent': 'portwatch-vi-plus-sync/1.1',
+      'User-Agent': 'portwatch-vi-plus-sync/1.2',
       Accept: 'application/json',
       ...headers,
     },
@@ -45,6 +51,17 @@ function truncateClean(text, maxLen = 360) {
   const cut = text.slice(0, maxLen)
   const lastSpace = cut.lastIndexOf(' ')
   return `${(lastSpace > 80 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\s-]+$/, '')}…`
+}
+
+function decodeXmlEntities(str) {
+  return str
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .trim()
 }
 
 function extractReleaseNotes(body) {
@@ -91,6 +108,85 @@ function extractReleaseNotes(body) {
   return bullets
 }
 
+async function fetchLiveNewsRss() {
+  try {
+    const res = await fetch(GOOGLE_NEWS_RSS_URL, {
+      headers: { 'User-Agent': 'portwatch-vi-plus-sync/1.2' },
+    })
+    if (!res.ok) return []
+    const xml = await res.text()
+    const items = []
+    const itemRegex = /<item>([\s\S]*?)<\/item>/g
+    let match
+    while ((match = itemRegex.exec(xml)) !== null && items.length < 12) {
+      const block = match[1]
+      const rawTitle = (block.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || ''
+      const rawLink = (block.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || ''
+      const rawDate = (block.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1] || ''
+      const rawSource = (block.match(/<source[^>]*>([\s\S]*?)<\/source>/) || [])[1] || ''
+
+      const fullTitle = decodeXmlEntities(rawTitle)
+      const outlet = decodeXmlEntities(rawSource) || 'News'
+      const cleanTitle =
+        outlet && fullTitle.endsWith(` - ${outlet}`)
+          ? fullTitle.slice(0, -(` - ${outlet}`).length)
+          : fullTitle
+      const parsedDate = rawDate ? new Date(rawDate) : new Date()
+      if (!cleanTitle || Number.isNaN(parsedDate.getTime())) continue
+
+      items.push({
+        title: cleanTitle,
+        outlet,
+        link: decodeXmlEntities(rawLink),
+        date: parsedDate.toISOString(),
+        via: 'Google News RSS',
+      })
+    }
+    return items
+  } catch {
+    return []
+  }
+}
+
+async function fetchLiveDmcaNotices() {
+  const now = new Date()
+  const year = now.getUTCFullYear()
+  const month = String(now.getUTCMonth() + 1).padStart(2, '0')
+  const headers = {
+    'User-Agent': 'portwatch-vi-plus-sync/1.2',
+    Accept: 'application/vnd.github+json',
+  }
+  if (GITHUB_TOKEN) headers.Authorization = `Bearer ${GITHUB_TOKEN}`
+
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/github/dmca/contents/${year}/${month}`,
+      { headers },
+    )
+    if (!res.ok) return []
+    const files = await res.json()
+    if (!Array.isArray(files)) return []
+    return files
+      .filter((f) => {
+        const n = (f.name || '').toLowerCase()
+        return n.includes('take-two') || n.includes('rockstar')
+      })
+      .map((f) => {
+        const dateMatch = (f.name || '').match(/^(\d{4}-\d{2}-\d{2})/)
+        return {
+          path: `${year}/${month}/${f.name}`,
+          url: f.html_url || `https://github.com/github/dmca/blob/master/${year}/${month}/${f.name}`,
+          date: dateMatch ? dateMatch[1] : `${year}-${month}-01`,
+          repoCount: 1,
+          tracked: [],
+        }
+      })
+      .sort((a, b) => b.path.localeCompare(a.path))
+  } catch {
+    return []
+  }
+}
+
 async function fetchGithubMeta(slug, fetchRelease = false) {
   const headers = { Accept: 'application/vnd.github+json' }
   if (GITHUB_TOKEN) {
@@ -98,7 +194,7 @@ async function fetchGithubMeta(slug, fetchRelease = false) {
   }
   try {
     const res = await fetch(`https://api.github.com/repos/${slug}`, {
-      headers: { 'User-Agent': 'portwatch-vi-plus-sync/1.1', ...headers },
+      headers: { 'User-Agent': 'portwatch-vi-plus-sync/1.2', ...headers },
     })
     if (res.status === 451) {
       return { slug, status: 451, dmcaBlocked: true }
@@ -116,7 +212,7 @@ async function fetchGithubMeta(slug, fetchRelease = false) {
       try {
         const relRes = await fetch(
           `https://api.github.com/repos/${slug}/releases/latest`,
-          { headers: { 'User-Agent': 'portwatch-vi-plus-sync/1.1', ...headers } },
+          { headers: { 'User-Agent': 'portwatch-vi-plus-sync/1.2', ...headers } },
         )
         if (relRes.ok) {
           const rel = await relRes.json()
@@ -153,10 +249,12 @@ async function fetchGithubMeta(slug, fetchRelease = false) {
 }
 
 async function main() {
-  console.log('Fetching live PortWatch VI feeds from 4lwayz/portwatch-vi...')
-  const [community, tracker] = await Promise.all([
+  console.log('Fetching live PortWatch VI feeds, Google News RSS, and GitHub DMCA log...')
+  const [community, tracker, rssHeadlines, liveDmca] = await Promise.all([
     fetchJson(COMMUNITY_URL),
     fetchJson(TRACKER_URL),
+    fetchLiveNewsRss(),
+    fetchLiveDmcaNotices(),
   ])
 
   const communityEntries = Object.entries(community.builds || {})
@@ -199,12 +297,37 @@ async function main() {
   for (let i = 0; i < slugsToCheck.length; i += 6) {
     const batch = slugsToCheck.slice(i, i + 6)
     const results = await Promise.all(
-      batch.map((slug, idx) => fetchGithubMeta(slug, i + idx < 15)),
+      batch.map((slug, idx) => fetchGithubMeta(slug, i + idx < 18)),
     )
     for (const meta of results) {
       githubRepos[meta.slug] = meta
     }
   }
+
+  // Merge live github/dmca notices with tracker.json dmca entries (deduped by path)
+  const dmcaMap = new Map()
+  for (const d of tracker.dmca ?? []) {
+    dmcaMap.set(d.path, d)
+  }
+  for (const d of liveDmca) {
+    if (!dmcaMap.has(d.path)) {
+      dmcaMap.set(d.path, d)
+    }
+  }
+  const mergedDmca = Array.from(dmcaMap.values())
+    .sort((a, b) => b.date.localeCompare(a.date) || b.path.localeCompare(a.path))
+    .slice(0, 25)
+
+  // Merge fresh Google News RSS headlines with tracker.json headlines (deduped by normalized title)
+  const seenHeadlines = new Set()
+  const mergedHeadlines = []
+  for (const h of [...rssHeadlines, ...(tracker.headlines ?? [])]) {
+    const norm = (h.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+    if (!norm || seenHeadlines.has(norm)) continue
+    seenHeadlines.add(norm)
+    mergedHeadlines.push(h)
+  }
+  mergedHeadlines.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 
   const effortMap = new Map((tracker.efforts || []).map((e) => [e.id, e]))
   const notableEffortIds = new Set([
@@ -260,7 +383,7 @@ async function main() {
     builds: selectedBuilds,
     efforts: trimmedEfforts,
     nukedBuilds: tracker.nukedBuilds ?? [],
-    dmca: (tracker.dmca ?? []).slice(0, 20),
+    dmca: mergedDmca,
     history: tracker.history ?? [],
     news: (tracker.news ?? []).slice(0, 15).map((n) => ({
       id: n.id,
@@ -270,7 +393,7 @@ async function main() {
       tag: n.tag ?? null,
     })),
     changes: (tracker.changes ?? []).slice(0, 25),
-    headlines: (tracker.headlines ?? []).slice(0, 15),
+    headlines: mergedHeadlines.slice(0, 18),
     githubRepos,
   }
 
@@ -279,7 +402,8 @@ async function main() {
   const relCount = Object.values(githubRepos).filter((r) => r.latestRelease).length
   console.log(
     `Wrote real live snapshot (${(stat.size / 1024).toFixed(1)} KB): ` +
-      `${activeEntries.length} active builds, ${relCount} latest GitHub releases captured.`,
+      `${activeEntries.length} active builds, ${relCount} GitHub releases, ` +
+      `${rssHeadlines.length} live RSS headlines, ${mergedDmca.length} DMCA filings.`,
   )
 }
 

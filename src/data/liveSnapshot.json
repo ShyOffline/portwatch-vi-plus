@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-14T02:17:11.262Z",
+  "syncedAt": "2026-12-14T02:23:09.982Z",
   "source": {
     "repo": "4lwayz/portwatch-vi",
     "communityUpdated": "2026-12-11T19:27:51.452Z",
@@ -7641,10 +7641,54 @@
       ]
     },
     {
-      "path": "2026/12/2026-12-03-take-two-2.md",
-      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-03-take-two-2.md",
+      "path": "2026/12/2026-12-03-take-two-9.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-03-take-two-9.md",
       "date": "2026-12-03",
-      "repoCount": 2,
+      "repoCount": 1,
+      "tracked": []
+    },
+    {
+      "path": "2026/12/2026-12-03-take-two-8.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-03-take-two-8.md",
+      "date": "2026-12-03",
+      "repoCount": 1,
+      "gta6": true,
+      "tracked": [
+        "openscarlett"
+      ]
+    },
+    {
+      "path": "2026/12/2026-12-03-take-two-7.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-03-take-two-7.md",
+      "date": "2026-12-03",
+      "repoCount": 1,
+      "gta6": true,
+      "tracked": [
+        "tuxbox"
+      ]
+    },
+    {
+      "path": "2026/12/2026-12-03-take-two-6.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-03-take-two-6.md",
+      "date": "2026-12-03",
+      "repoCount": 1,
+      "tracked": []
+    },
+    {
+      "path": "2026/12/2026-12-03-take-two-5.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-03-take-two-5.md",
+      "date": "2026-12-03",
+      "repoCount": 1,
+      "gta6": true,
+      "tracked": [
+        "xbox2windows"
+      ]
+    },
+    {
+      "path": "2026/12/2026-12-03-take-two-4.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-03-take-two-4.md",
+      "date": "2026-12-03",
+      "repoCount": 1,
       "gta6": true,
       "tracked": []
     },
@@ -7659,42 +7703,19 @@
       ]
     },
     {
-      "path": "2026/12/2026-12-03-take-two-4.md",
-      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-03-take-two-4.md",
+      "path": "2026/12/2026-12-03-take-two-2.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-03-take-two-2.md",
       "date": "2026-12-03",
-      "repoCount": 1,
+      "repoCount": 2,
       "gta6": true,
       "tracked": []
     },
     {
-      "path": "2026/12/2026-12-03-take-two-5.md",
-      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-03-take-two-5.md",
+      "path": "2026/12/2026-12-03-take-two-10.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-03-take-two-10.md",
       "date": "2026-12-03",
       "repoCount": 1,
-      "gta6": true,
-      "tracked": [
-        "xbox2windows"
-      ]
-    },
-    {
-      "path": "2026/12/2026-12-03-take-two-7.md",
-      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-03-take-two-7.md",
-      "date": "2026-12-03",
-      "repoCount": 1,
-      "gta6": true,
-      "tracked": [
-        "tuxbox"
-      ]
-    },
-    {
-      "path": "2026/12/2026-12-03-take-two-8.md",
-      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-03-take-two-8.md",
-      "date": "2026-12-03",
-      "repoCount": 1,
-      "gta6": true,
-      "tracked": [
-        "openscarlett"
-      ]
+      "tracked": []
     },
     {
       "path": "2026/12/2026-12-01-take-two.md",
@@ -7705,54 +7726,8 @@
       "tracked": []
     },
     {
-      "path": "2026/12/2026-12-01-take-two-2.md",
-      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-2.md",
-      "date": "2026-12-01",
-      "repoCount": 1,
-      "gta6": true,
-      "tracked": [
-        "victory-nvidia"
-      ]
-    },
-    {
-      "path": "2026/12/2026-12-01-take-two-3.md",
-      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-3.md",
-      "date": "2026-12-01",
-      "repoCount": 1,
-      "gta6": true,
-      "tracked": [
-        "anyxboxx"
-      ]
-    },
-    {
-      "path": "2026/12/2026-12-01-take-two-4.md",
-      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-4.md",
-      "date": "2026-12-01",
-      "repoCount": 1,
-      "gta6": true,
-      "tracked": []
-    },
-    {
-      "path": "2026/12/2026-12-01-take-two-5.md",
-      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-5.md",
-      "date": "2026-12-01",
-      "repoCount": 1,
-      "gta6": true,
-      "tracked": []
-    },
-    {
-      "path": "2026/12/2026-12-01-take-two-6.md",
-      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-6.md",
-      "date": "2026-12-01",
-      "repoCount": 38,
-      "gta6": true,
-      "tracked": [
-        "marvis"
-      ]
-    },
-    {
-      "path": "2026/12/2026-12-01-take-two-7.md",
-      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-7.md",
+      "path": "2026/12/2026-12-01-take-two-9.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-9.md",
       "date": "2026-12-01",
       "repoCount": 1,
       "gta6": true,
@@ -7769,8 +7744,62 @@
       ]
     },
     {
-      "path": "2026/12/2026-12-01-take-two-9.md",
-      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-9.md",
+      "path": "2026/12/2026-12-01-take-two-7.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-7.md",
+      "date": "2026-12-01",
+      "repoCount": 1,
+      "gta6": true,
+      "tracked": []
+    },
+    {
+      "path": "2026/12/2026-12-01-take-two-6.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-6.md",
+      "date": "2026-12-01",
+      "repoCount": 38,
+      "gta6": true,
+      "tracked": [
+        "marvis"
+      ]
+    },
+    {
+      "path": "2026/12/2026-12-01-take-two-5.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-5.md",
+      "date": "2026-12-01",
+      "repoCount": 1,
+      "gta6": true,
+      "tracked": []
+    },
+    {
+      "path": "2026/12/2026-12-01-take-two-4.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-4.md",
+      "date": "2026-12-01",
+      "repoCount": 1,
+      "gta6": true,
+      "tracked": []
+    },
+    {
+      "path": "2026/12/2026-12-01-take-two-3.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-3.md",
+      "date": "2026-12-01",
+      "repoCount": 1,
+      "gta6": true,
+      "tracked": [
+        "anyxboxx"
+      ]
+    },
+    {
+      "path": "2026/12/2026-12-01-take-two-2.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-2.md",
+      "date": "2026-12-01",
+      "repoCount": 1,
+      "gta6": true,
+      "tracked": [
+        "victory-nvidia"
+      ]
+    },
+    {
+      "path": "2026/12/2026-12-01-take-two-11.md",
+      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-11.md",
       "date": "2026-12-01",
       "repoCount": 1,
       "gta6": true,
@@ -7779,14 +7808,6 @@
     {
       "path": "2026/12/2026-12-01-take-two-10.md",
       "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-10.md",
-      "date": "2026-12-01",
-      "repoCount": 1,
-      "gta6": true,
-      "tracked": []
-    },
-    {
-      "path": "2026/12/2026-12-01-take-two-11.md",
-      "url": "https://github.com/github/dmca/blob/master/2026/12/2026-12-01-take-two-11.md",
       "date": "2026-12-01",
       "repoCount": 1,
       "gta6": true,
@@ -8217,6 +8238,48 @@
   ],
   "headlines": [
     {
+      "title": "GTA 6 on PC: unofficial Xbox port now runs on Windows",
+      "outlet": "KarloBag.eu",
+      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNZ1Y0UlNKOGVzUmlKTWExY3FiNTdsUE5hTjJTSTRBdVhyODZUQnNzcWNlVVdHSjI5Z2NoU1FBQVJyV3dxdkZITUZvZmxQZVRQQ3dtektVUlNuM0wzaWpnQlZiSWdpVDB0MHJZYi1FU2JNeVEteDdDNVVTNENMWHRnN2JTUmFxT256OWlXVWN5NG41OFpfSjF0cmpkNG9BbFcza3RTbGU1MHBqemlUcFNzZktYbFF6RXN2Z08wZlZB?oc=5",
+      "date": "2026-12-14T02:15:06.000Z",
+      "via": "Google News RSS"
+    },
+    {
+      "title": "Players return to GTA 5, with GTA 6 Online and PC port release date uncertain",
+      "outlet": "Notebookcheck",
+      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPcm5VSzlON3ZBazhmWkcyeVl4TnRjcnpSTFlYMWpOSnQtMnpSaVlxU2N2TU9BZVN6a3pkMmEySEdyRzduT1VfYUVVMm9JTlJHaEdraWpWaVI4X3VYamZWSlVCdHNGTlJuTUtvczh6SnFybjF4QkhmUmZWUEN1ZEpHVXFvMDlQYkR3TEZhWkItMmU5bktzdEhzdlF3eFY5OVgzcjFVNFE0SmpFZDRsNDctWER6SGUyMUNtbktGczRn?oc=5",
+      "date": "2026-12-14T01:47:00.000Z",
+      "via": "Google News RSS"
+    },
+    {
+      "title": "16 broken settings found in fan-made GTA VI PC ports — sometimes “low” delivers better quality",
+      "outlet": "iXBT.games",
+      "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxOSnNJeHhXN21Ra25FUXhXajB1ZFY5aHhGSXBoMkFKZ0k1NHBLcG1LdzVFUTB3ejYwQ0hiQWRCblJHRG9LTUFnNEdWVkZWZmRSZ3JCMU5hQ2Q4OUh4eWlxYkJVVWtNRFcxMEhuWXNjcmtIdGtsRFdVU3VYZ0JIc2VSUmJ0ZjZrRnFoblFpajZrZWpsQk0tVWMzX2Rvbzc0RTRfSHBBU0dXbXRiMmQydWxzblZUZlluUVNWeTY3T0dnVUJzWEJqOTB0MmI5Q1lOQjViYzVJ0gHTAUFVX3lxTE5Kc0l4eFc3bVFrbkVReFdqMHVkVjloeEZJcGgyQUpnSTU0cEtwbUt3NUVRMHd6NjBDSGJBZEJuUkdEb0tNQWc0R1ZWRlZmZFJnckIxTmFDZDg5SHh5aXFiQlVVa01EVzEwSG5Zc2Nya0h0a2xEV1VTdVhnQkhzZVJSYnRmNmtGcWhuUWlqNmtlamxCTS1VYzNfZG9vNzRFNF9IcEFTR1dtdGIyZDJ1bHNuVlRmWW5RU1Z5NjdPR2dVQnNYQmo5MHQyYjlDWU5CNWJjNUk?oc=5",
+      "date": "2026-12-14T00:34:00.000Z",
+      "via": "Google News RSS"
+    },
+    {
+      "title": "Take-Two cracks down on unofficial GTA 6 PC port",
+      "outlet": "게임메카",
+      "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5qcmVZQkJIT2pXYTBXbjFmNFAxNEFLY2tndmZINmJ3UENUNUNlRmhpSG4xWlM3OEhZNy1zbEQ0bHB1YmppdVRpekRQbThaZTJVYjViM3d5bk9jUFlh?oc=5",
+      "date": "2026-12-13T18:47:23.000Z",
+      "via": "Google News RSS"
+    },
+    {
+      "title": "First PC gamers report finishing GTA VI before official GTA VI on PC",
+      "outlet": "VideoCardz.com",
+      "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPa2pKWElPVXdrR25rRWpobWplejJBakt5SEFWd0pvUU9WXzlrcE1FblR4VGgxU0RMMms2dFNVMnp6Z3NfM3gzVVJudUxXcHVCNXZUaWhVVURPNFB5RG4xejl2LUNqQThfNXdneGpiR0kwRk1HVFZ3MDFOaXMzajA5cWwzSzFheWsxeEE2WVJqLXZuNXBnQUxtbGJVWEs?oc=5",
+      "date": "2026-12-12T16:33:39.000Z",
+      "via": "Google News RSS"
+    },
+    {
+      "title": "Fake GTA VI PC installers seen distributing infostealers and backdoors",
+      "outlet": "TechRadar",
+      "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNRHJiZ0JRSUlzQ1B2SEF4eUNNYmtSX0dlZlZJMGp1N0NmSnl4TmNDbW5KZW4zNXhGZ1g2aEJhd0tyYWhRRmZ3QV84QTJDQVhsRW1acVpqdk5vdjNjUnlEQlJkMVFrakwxY1VZTDdBR0NuMmlnTFpvbWJUQ3BDOE0weW12c1NzUHhBRGl1QjZsMGtyRXFkbm1Cb19ic0RDaVRheVYxYzlRdFJHSXg2OEE?oc=5",
+      "date": "2026-12-12T14:00:00.000Z",
+      "via": "Google News RSS"
+    },
+    {
       "title": "GTA 6 Modders on PC Have Added a Fully Functioning iPhone to the Game",
       "outlet": "Yahoo Tech",
       "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPcEgwQkxBdjdKVl81eGdjTzdYNEpDUS1NWDltelo2OUJlUFVLcWF4eUIyd09MUVA4QTFidHZiVmFvZ1A0ZlpWUzE3bDZVbVgtc19KaHUxZUp4WjlLYlc1ZUpKcWhzOFAyT0NMS05XZ3VpUGkxY1pEcy1sdjlhcnRoOWNB?oc=5",
@@ -8249,7 +8312,7 @@
       "outlet": "36Kr",
       "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5GRk5GczdHcGNXQjc3X2NYcnNuVWVLbllJY1dFUnZDRVhkUl9ZQzR4NktJcmVVcVpXUXpNTjd1TjM5T2ZBZk9oUjktQTloY1A3WDJJ?oc=5",
       "date": "2026-12-11T10:53:06.000Z",
-      "via": "Google News"
+      "via": "Google News RSS"
     },
     {
       "title": "British hackers face prison for GTA 6 data breach and crypto thefts",
@@ -8299,36 +8362,15 @@
       "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE95SXlYR3RCek5neE9uek1BT2dNb010enRIVFhRZ3RpanR0dEtuRkxTZ25kMFVMamk2dHNrV05mTGlVWW1MQl9SRlRZSERJZWZXZXVhakVPUjRyUHMwbjhoag?oc=5",
       "date": "2026-12-11T03:52:54.000Z",
       "via": "Google News"
-    },
-    {
-      "title": "Rockstar Plans GTA VI PC Release for Q1 2027 Amid AI Clones",
-      "outlet": "BeritaJejaring.co.id",
-      "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTFBuVGdTMHBpZm5VbXBlWlo1SEE5S3dLckx6LW05VWxoQjM2VWdTTmE4T0ZnZ0NpZi1tLUJxTjR0WElQXzYzMUVpY0F2eGxwbjBDY01WbFRIS3BtNTdCWFN5Q2JMaEZhSDJHSld3M0NQNEpGYUI0dXJz?oc=5",
-      "date": "2026-12-11T03:49:07.000Z",
-      "via": "Google News"
-    },
-    {
-      "title": "GTA 6 Leads Game Awards 2026 as KOTOR Remake Details Leak",
-      "outlet": "Peradaban.id",
-      "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBjRW16dFhodU5UWFkwWUYwXzRhMHJjU1JBX2RUOThQcDllMEJQUWw0MGlfeVpEMDZaczR6SHd6bmEwcUlUOE4xVjRQeHhkR0VxcDRXVUUxMVFPbW5pNGNGbkNiRGs?oc=5",
-      "date": "2026-12-10T23:56:00.000Z",
-      "via": "Google News"
-    },
-    {
-      "title": "GTA 6 leak claiming Chapter 5 was in “development hell” resurfaces after nailing almost every detail",
-      "outlet": "Dexerto",
-      "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQT0JZMzRURXItOUFJZTFpUUlyYnJLRUxzTDJhdUk1TTVGbWpVb1ZQSUhYZWJVSkFxZDJqeFJJN1BDN0x5VFhuYy1zV2c2c1BUMm9RM3dxdU9MejFpWUpPd0xkbUFIcU5PaVlnQ2Q2a0lpQ1dOenBEcXJQblh0bTJpMm8tRjZKeFVheXNsbmJLWURJUkdvb2pORFN3MDdtMFgwRVFwS04tUUstY2VVaW5PRzdJaEU5bUpzbnRVZ19CUFdkUmJ1bmdNTHdrdWdoMXY1?oc=5",
-      "date": "2026-12-10T21:11:11.000Z",
-      "via": "Google News"
     }
   ],
   "githubRepos": {
     "skuza-oss/vodka": {
       "slug": "skuza-oss/vodka",
       "status": 200,
-      "stars": 8290,
-      "forks": 838,
-      "openIssues": 1368,
+      "stars": 8304,
+      "forks": 841,
+      "openIssues": 1369,
       "pushedAt": "2026-12-14T01:22:46Z",
       "language": "HLSL",
       "description": "VODKA — high-performance Windows D3D12 Xbox Series compatibility layer and desktop launcher by skuza. Community: https://fluxer.gg/KWtkSeP9",
@@ -8582,8 +8624,8 @@
       "status": 200,
       "stars": 34,
       "forks": 2,
-      "openIssues": 20,
-      "pushedAt": "2026-12-14T00:34:18Z",
+      "openIssues": 21,
+      "pushedAt": "2026-12-14T02:21:55Z",
       "language": "HLSL",
       "description": "An experimental Xbox Series compatibility runtime for Windows, focused on native execution, rendering accuracy and performance.",
       "avatarUrl": "https://avatars.githubusercontent.com/u/364206247?v=4",
@@ -8638,7 +8680,7 @@
       "stars": 2,
       "forks": 0,
       "openIssues": 0,
-      "pushedAt": "2026-12-14T02:15:49Z",
+      "pushedAt": "2026-12-14T02:19:57Z",
       "language": "HLSL",
       "description": "Flint-VI: Linux/Proton + AMD RADV enhancements for the Xbox Series compatibility layer (GPL-3.0, no game files).",
       "avatarUrl": "https://avatars.githubusercontent.com/u/127800046?v=4",
@@ -8666,7 +8708,20 @@
       "avatarUrl": "https://avatars.githubusercontent.com/u/142285325?v=4",
       "archived": false,
       "htmlUrl": "https://github.com/DelusionalWizard/Delusion",
-      "latestRelease": null
+      "latestRelease": {
+        "tag": "v1.7.2",
+        "name": "DelusionFix v1.7.2 (hotfix)",
+        "publishedAt": "2026-12-08T05:56:29Z",
+        "htmlUrl": "https://github.com/DelusionalWizard/Delusion/releases/tag/v1.7.2",
+        "highlights": [
+          "\"Memory running low\" and lower FPS on 8 GB cards:",
+          "What went wrong: The memory watch added in v1.7.0 trimmed textures once the card passed 90% of its budget. It held them down until use fell under 85%. An 8 GB card sits at 90-98% by design, so it stayed trimmed. Textures were dropped and streamed back in, frame rates fell, and \"Memory running low - save and restart soon\" showed every 10 minutes on a card…",
+          "The fix: It now trims only once use passes the budget itself. The notice needs use over the budget, or Windows' commit over 92%, for 3 minutes in a row.",
+          "Old behaviour: LARP_MEM_TRIM_PCT=90 restores the old trim point.",
+          "DelusionFix.zip: portable Windows runtime with the game's default resolution.",
+          "DelusionFix8GB.zip: same runtime, preset to 1920×1080. Start it with series-s.cmd on 8 GB GPUs."
+        ]
+      }
     },
     "dasidk/bandaid": {
       "slug": "dasidk/bandaid",
@@ -8680,7 +8735,20 @@
       "avatarUrl": "https://avatars.githubusercontent.com/u/366684278?v=4",
       "archived": false,
       "htmlUrl": "https://github.com/dasidk/bandaid",
-      "latestRelease": null
+      "latestRelease": {
+        "tag": "1.0.7",
+        "name": "Bandaid 1.0.7",
+        "publishedAt": "2026-12-09T17:30:39Z",
+        "htmlUrl": "https://github.com/dasidk/bandaid/releases/tag/1.0.7",
+        "highlights": [
+          "Less processor work per frame. Code the older, faster build didn't have is gone:",
+          "the NVIDIA driver profile (the shader heap setting written for bandaid.exe);",
+          "ten translator rules for tiled shadows;",
+          "the automatic cap on kept textures;",
+          "the fill probe;",
+          "the memory saver;"
+        ]
+      }
     },
     "hacktymusprime/ctavi": {
       "slug": "hacktymusprime/ctavi",
@@ -8694,7 +8762,15 @@
       "avatarUrl": "https://avatars.githubusercontent.com/u/363385390?v=4",
       "archived": false,
       "htmlUrl": "https://github.com/hacktymusprime/ctavi",
-      "latestRelease": null
+      "latestRelease": {
+        "tag": "v2026.12.07.01",
+        "name": "v2026.12.07.01",
+        "publishedAt": "2026-12-08T10:51:48Z",
+        "htmlUrl": "https://github.com/hacktymusprime/ctavi/releases/tag/v2026.12.07.01",
+        "highlights": [
+          "Release/v2026.12.06.01 by @hacktymusprime in https://github.com/hacktymusprime/ctavi/pull/4"
+        ]
+      }
     },
     "SandBar-developer/VIctory-SandBar": {
       "slug": "SandBar-developer/VIctory-SandBar",
