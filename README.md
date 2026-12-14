@@ -1,0 +1,67 @@
+# PortWatch VI+
+
+**PortWatch VI+** is an open-source, data-rich community telemetry dashboard tracking unofficial GTA VI PC compatibility layers, static recompilation projects, replicated 3D vs. 2D benchmarks, VRAM requirements, and DMCA takedown history—inspired by `portwatch-vi.xyz`, rebuilt with strict verification hygiene, hardware-aware FPS modeling, and zero ad/malware clutter.
+
+> **Legal & Safety Disclaimer:** PortWatch VI+ is strictly an informational telemetry tracker and benchmark aggregator. **No copyrighted game files, leaked console executables, decrypted assets, or encryption keys are hosted or linked anywhere in this repository.** PortWatch VI+ is not affiliated with Rockstar Games or Take-Two Interactive. Beware of fraudulent "GTA VI 60 FPS Repack" installers circulating online—legitimate open-source compatibility layers never bundle copyrighted game data.
+
+---
+
+## Features
+
+- **Hero Status Telemetry Banner:** Unambiguous live verdict (`BOOTABLE / EARLY PLAYABLE`) with an explicit **2D Menu vs. 3D Open-World** split so menu frame rates are never conflated with real gameplay, plus live counters for Days Since Console Launch, Days Since Executable Drop, Active Projects, Verified Lab Builds, and DMCA Tombstones.
+- **"The Race" Interactive Leaderboard:**
+  - Unified **0–100 Playability Score** derived from 5 transparent weighted sub-metrics (*Boot & Menus 15%*, *3D Rendering & Lighting 25%*, *3D In-Game Frame Rate 25%*, *Audio & Input 15%*, *Stability / Saves 20%*).
+  - **Strict 3-Tier Quarantine:** Separates **Lab Verified** builds (25+ independent testers) from **Unverified / Self-Reported** claims and **Archived / DMCA Tombstones**.
+  - Global **RT On / RT Off** and **Native vs. Upscaled / Frame Gen** toggles, hardware/OS filter pills (NVIDIA, AMD, Intel, Windows, Linux Proton/VKD3D, Handhelds), live search, sorting, mini trend sparklines, and expandable drawers featuring 30-day Recharts dual-axis progression graphs and known bugs.
+- **Interactive "Will It Run On My PC?" FPS & VRAM Estimator:** Select your GPU or handheld APU (RTX 5090 through GTX 1660, RX 9070 XT, Arc B580, ROG Ally X, Legion Go 2), System RAM (16/32/64 GB), OS, and resolution (1080p/1440p/4K) to estimate 2D Menu vs. 3D Avg & 1% Low FPS, detect VRAM bottlenecks, and recommend the best-fit build.
+- **Side-by-Side Build Comparator:** Compare any 2 or 3 tracked projects with a 5-axis Recharts RadarChart overlay and winner-highlighted comparison matrix.
+- **Live Change Feed, Personal Watchlist & Official PC Port Radar:** Filterable activity & DMCA tombstone feed, `localStorage`-persisted Watchlist tracking score/FPS gains since starring with **JSON Export/Import**, and a separated Official Rockstar / SteamDB PC Port Radar sidebar.
+- **Community Benchmark Submission Modal:** Log a new 3D test run with milestone checkboxes and watch the dashboard recalculate rolling metrics, sample counts, and Change Feed entries live.
+
+---
+
+## Tech Stack
+
+- **Framework:** React 19 + TypeScript + Vite 8
+- **Styling:** Tailwind CSS v4 (Obsidian Telemetry Lab aesthetic with `Space Grotesk`, `Plus Jakarta Sans`, and `JetBrains Mono`)
+- **Charts & Icons:** Recharts + Lucide React
+
+---
+
+## Local Setup
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/ShyOffline/portwatch-vi-plus.git
+cd portwatch-vi-plus
+
+# 2. Install dependencies
+npm install
+
+# 3. Start the local dev server
+npm run dev
+
+# 4. Type-check and build for production
+npm run build
+```
+
+---
+
+## Data Architecture
+
+All seed telemetry data, GPU hardware profiles, Change Feed events, Official PC Port Radar clues, and weighted scoring utilities are cleanly isolated in [`src/data/builds.ts`](src/data/builds.ts) with TypeScript contracts in [`src/types/telemetry.ts`](src/types/telemetry.ts), making it straightforward to swap in a live JSON API or backend telemetry store later.
+
+---
+
+## Deployment
+
+This repository ships ready to deploy on both **GitHub Pages** and **Vercel**:
+
+- **GitHub Pages:** Includes `.github/workflows/deploy.yml` to automatically build and publish `dist/` on every push to `main` (enable **Settings → Pages → Source: GitHub Actions**).
+- **Vercel:** Includes `vercel.json` for zero-config SPA deployment.
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).

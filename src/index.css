@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-obsidian: #0A0B0F;
+  --color-surface: #12151E;
+  --color-surface-elevated: #171B26;
+  --color-surface-inset: #0D1017;
+  --color-cyan-signal: #00F0FF;
+  --color-magenta-signal: #FF2A85;
+  --color-emerald-signal: #10B981;
+  --color-amber-signal: #F59E0B;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-obsidian: #0A0B0F;
+  --bg-card: #12151E;
+  --bg-card-hover: #161A26;
+  --bg-inset: #0D1017;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #E8EDF5;
+  --text-secondary: #94A0B8;
+  --text-muted: #5F6B82;
+  --accent-cyan: #00F0FF;
+  --accent-magenta: #FF2A85;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-obsidian);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  background-image:
+    radial-gradient(900px 460px at 8% -4%, rgba(0, 240, 255, 0.055), transparent 60%),
+    radial-gradient(760px 420px at 94% 0%, rgba(255, 42, 133, 0.045), transparent 58%);
+  background-attachment: fixed;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.font-telemetry {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Precision instrumentation surfaces */
+.telemetry-card {
+  background: linear-gradient(180deg, rgba(22, 26, 38, 0.85) 0%, rgba(18, 21, 30, 0.96) 100%);
+  border: 1px solid var(--border-hairline);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 12px 32px -18px rgba(0, 0, 0, 0.72);
+}
+
+.telemetry-panel-inset {
+  background-color: var(--bg-inset);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Hairline scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0A0B0F;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #232838;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #333B52;
+}
+
+@keyframes subtleSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-drawer {
+  animation: subtleSlideDown 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
