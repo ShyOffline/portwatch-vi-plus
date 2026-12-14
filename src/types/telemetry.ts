@@ -70,6 +70,14 @@ export interface VendorSplit {
   fps: number
 }
 
+export interface LatestRelease {
+  tag: string
+  name: string
+  publishedAt: string | null
+  htmlUrl: string | null
+  highlights: string[]
+}
+
 export interface PortBuild {
   id: string
   name: string
@@ -77,9 +85,11 @@ export interface PortBuild {
   maintainer: string
   repoSlug?: string | null
   repoUrl?: string | null
+  avatarUrl?: string | null
   githubStars?: number | null
   githubForks?: number | null
   githubLanguage?: string | null
+  latestRelease?: LatestRelease | null
   summary: string
   tier: VerificationTier
   quarantineNote?: string
@@ -226,3 +236,5 @@ export interface LiveTelemetryDataset {
 
 export type ActiveTab = 'race' | 'estimator' | 'compare' | 'feed' | 'watchlist'
 export type SortOption = 'score' | 'fps3d' | 'vram' | 'updated'
+export type RtMode = 'best' | 'on' | 'off'
+

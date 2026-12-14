@@ -41,7 +41,10 @@ function writeGhCache(data: Record<string, RawGithubRepoMeta>) {
   }
 }
 
-async function fetchGithubMetaClient(slug: string): Promise<RawGithubRepoMeta | null> {
+async function fetchGithubMetaClient(
+  slug: string,
+  fallback?: RawGithubRepoMeta,
+): Promise<RawGithubRepoMeta | null> {
   try {
     const res = await fetch(`https://api.github.com/repos/${slug}`, {
       headers: { Accept: 'application/vnd.github+json' },
@@ -59,8 +62,10 @@ async function fetchGithubMetaClient(slug: string): Promise<RawGithubRepoMeta | 
       pushedAt: d.pushed_at ?? null,
       language: d.language ?? null,
       description: d.description ?? null,
+      avatarUrl: d.owner?.avatar_url ?? fallback?.avatarUrl ?? null,
       archived: Boolean(d.archived),
       htmlUrl: d.html_url ?? `https://github.com/${slug}`,
+      latestRelease: fallback?.latestRelease ?? null,
     }
   } catch {
     return null
@@ -137,9 +142,16 @@ export async function fetchLivePortwatchDataset(
       .slice(0, 8)
 
     if (topSlugs.length > 0) {
-      const firstProbe = await fetchGithubMetaClient(topSlugs[0])
+      const firstProbe = await fetchGithubMetaClient(
+        topSlugs[0],
+        fallbackGithubRepos[topSlugs[0]],
+      )
       if (firstProbe) {
-        const rest = await Promise.all(topSlugs.slice(1).map(fetchGithubMetaClient))
+        const rest = await Promise.all(
+          topSlugs
+            .slice(1)
+            .map((s) => fetchGithubMetaClient(s, fallbackGithubRepos[s])),
+        )
         const freshMap: Record<string, RawGithubRepoMeta> = {}
         for (const item of [firstProbe, ...rest]) {
           if (item) {

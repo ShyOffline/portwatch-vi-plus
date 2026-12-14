@@ -1,75 +1,64 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, Info, ShieldAlert } from 'lucide-react'
+import { ChevronDown, ChevronUp, ShieldAlert } from 'lucide-react'
 
 export function DisclaimerBanner() {
-  const [showSafetyGuide, setShowSafetyGuide] = useState(false)
+  const [open, setOpen] = useState(false)
 
   return (
-    <section
-      aria-label="Informational disclaimer and malware advisory"
-      className="rounded-xl border border-white/[0.08] bg-[#10131C]/95 px-4 py-3"
-    >
-      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-start gap-2.5 text-xs leading-relaxed text-[#94A0B8]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#00F0FF]" />
-          <p>
-            <span className="font-semibold text-[#E8EDF5]">Telemetry Only:</span>{' '}
-            PortWatch VI+ is an informational benchmark tracker. No copyrighted
-            game assets, leaked console executables, or encryption keys are
-            hosted or linked.
-          </p>
+    <div className="rounded-xl border border-white/[0.06] bg-[#0D1018]/80 px-4 py-2.5 text-xs text-[#8B97AF]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>
+            <strong className="font-medium text-[#CBD5E7]">Telemetry only</strong> — no
+            game files, leaked executables, or keys hosted.
+          </span>
+          <span className="hidden text-white/15 sm:inline">•</span>
+          <span className="inline-flex items-center gap-1.5 text-[#FF8CB9]">
+            <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#FF2A85]" />
+            <span>Beware fake &ldquo;60 FPS repack&rdquo; malware scams.</span>
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
-          <div className="flex items-center gap-2 rounded-lg border border-[#FF2A85]/25 bg-[#FF2A85]/10 px-2.5 py-1.5 text-xs text-[#FF8CB9]">
-            <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#FF2A85]" />
-            <span>
-              <strong className="font-semibold text-[#FFD0E3]">Malware Warning:</strong>{' '}
-              Fake &ldquo;60 FPS repack&rdquo; installers are active infostealer scams.
-            </span>
-          </div>
-          <button
-            id="toggle-safety-checklist-btn"
-            type="button"
-            onClick={() => setShowSafetyGuide((prev) => !prev)}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/[0.09] bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-[#C3CFE2] transition-colors hover:bg-white/[0.07] hover:text-white"
-          >
-            <span>Safety Guide</span>
-            {showSafetyGuide ? (
-              <ChevronUp className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            )}
-          </button>
-        </div>
+        <button
+          id="toggle-safety-checklist-btn"
+          type="button"
+          onClick={() => setOpen((p) => !p)}
+          className="inline-flex items-center gap-1 font-medium text-[#94A0B8] transition-colors hover:text-[#E8EDF5]"
+        >
+          <span>Safety guide</span>
+          {open ? (
+            <ChevronUp className="h-3.5 w-3.5" />
+          ) : (
+            <ChevronDown className="h-3.5 w-3.5" />
+          )}
+        </button>
       </div>
 
-      {showSafetyGuide && (
-        <div className="animate-drawer mt-3 grid grid-cols-1 gap-2.5 border-t border-white/[0.06] pt-3 text-xs text-[#94A0B8] md:grid-cols-3">
-          <div className="rounded-lg bg-[#0B0D14] p-3">
-            <p className="font-semibold text-[#E8EDF5]">1. Audit Public Source Only</p>
-            <p className="mt-1">
-              Legitimate clean-room compatibility layers publish buildable source
-              code with reproducible hashes—never bundled with game files.
+      {open && (
+        <div className="animate-drawer mt-3 grid grid-cols-1 gap-3 border-t border-white/[0.06] pt-3 text-xs text-[#8F9BB3] sm:grid-cols-3">
+          <div>
+            <p className="font-semibold text-[#E2E9F5]">1. Public source only</p>
+            <p className="mt-0.5 leading-relaxed">
+              Legitimate clean-room compatibility layers publish source code on
+              GitHub/Git and never bundle copyrighted game assets.
             </p>
           </div>
-          <div className="rounded-lg bg-[#0B0D14] p-3">
-            <p className="font-semibold text-[#E8EDF5]">2. Reject &ldquo;Pre-Cracked Repacks&rdquo;</p>
-            <p className="mt-1">
-              No unofficial build runs retail GTA VI at locked 60 FPS native on
-              midrange GPUs. Closed-source &ldquo;setup.exe&rdquo; links carry high
-              ransomware and credential-stealer risk.
+          <div>
+            <p className="font-semibold text-[#E2E9F5]">2. Never run repack installers</p>
+            <p className="mt-0.5 leading-relaxed">
+              Closed-source &ldquo;GTA VI 60 FPS setup.exe&rdquo; links and ClickFix
+              lures are active infostealer campaigns.
             </p>
           </div>
-          <div className="rounded-lg bg-[#0B0D14] p-3">
-            <p className="font-semibold text-[#E8EDF5]">3. Separate 2D vs. 3D Footage</p>
-            <p className="mt-1">
-              Scam clips routinely loop 60 FPS 2D menu screens or console capture
-              feeds. Always verify independent 3D open-world frame-time telemetry.
+          <div>
+            <p className="font-semibold text-[#E2E9F5]">3. Verify 3D vs. 2D claims</p>
+            <p className="mt-0.5 leading-relaxed">
+              Always check independent PortWatch Lab tester counts and real 3D
+              open-world frame-rate reports rather than menu footage.
             </p>
           </div>
         </div>
       )}
-    </section>
+    </div>
   )
 }

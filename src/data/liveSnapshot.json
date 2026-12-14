@@ -1,5 +1,5 @@
 {
-  "syncedAt": "2026-12-14T01:51:47.637Z",
+  "syncedAt": "2026-12-14T02:17:11.262Z",
   "source": {
     "repo": "4lwayz/portwatch-vi",
     "communityUpdated": "2026-12-11T19:27:51.452Z",
@@ -8326,14 +8326,28 @@
     "skuza-oss/vodka": {
       "slug": "skuza-oss/vodka",
       "status": 200,
-      "stars": 8254,
-      "forks": 833,
-      "openIssues": 1362,
+      "stars": 8290,
+      "forks": 838,
+      "openIssues": 1368,
       "pushedAt": "2026-12-14T01:22:46Z",
       "language": "HLSL",
       "description": "VODKA — high-performance Windows D3D12 Xbox Series compatibility layer and desktop launcher by skuza. Community: https://fluxer.gg/KWtkSeP9",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/343916803?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/skuza-oss/vodka"
+      "htmlUrl": "https://github.com/skuza-oss/vodka",
+      "latestRelease": {
+        "tag": "v0.7.1",
+        "name": "VODKA v0.7.1",
+        "publishedAt": "2026-12-14T01:22:58Z",
+        "htmlUrl": "https://github.com/skuza-oss/vodka/releases/tag/v0.7.1",
+        "highlights": [
+          "Particle rendering fix (32-lane GPUs): Paired single-wave compute shaders that update multiple group-memory counters so particle emitters stay matched to their own textures and positions, fixing intermittent blinking and wrong-textured particle cards (such as flashing smoke plumes). Also paired single-wave compute loops with divergent barriers to avoid a…",
+          "Linux desktop launcher (experimental): Dedicated x86-64 Linux portable archive with Proton/Wine selection, graphics configuration, Full/Balanced/Fast shader preparation, and log export.",
+          "Shader preparation & frame pacing: Keep up to eight warm-pipeline configurations, retain translated shaders in memory if disk writes fail, resume pipeline workers when memory recovers, improve low-RAM cold-blob detection, and match Balanced/Play settings.",
+          "Texture streaming, water & controls: Preserve previous complete 2D/3D textures when partial/in-place updates fail, fix 3D texture depth layout, improve water reflection history/dispatch/reactive-mask handling, fix F10 exit/focus input recovery and keyboard vehicle-wheel shortcuts, add opt-in Frame Warp experiments, and improve startup/device/archive error…",
+          "Radeon: RX 6000 car-glass startup workaround (car windows may look dark or flicker while skipped), RX 7600M XT RDNA 3 defaults, conservative Radeon lighting math (keeping v0.7.0 defaults on RX 9000 7550/7590), opt-in LARP_KILLS_GO_ON=rdna-exclusions, and Wave64 facial animation replacement (hardware validation pending)."
+        ]
+      }
     },
     "Androtim/MiniXS": {
       "slug": "Androtim/MiniXS",
@@ -8344,20 +8358,50 @@
       "pushedAt": "2026-12-14T01:39:45Z",
       "language": "HLSL",
       "description": "MiniXS (formerly MiniVI): minimal-footprint (lowest VRAM & RAM) NVIDIA & AMD Xbox Series / GDK Direct3D 12 compatibility runtime for Windows. Clean-room source-only repository (GPL-3.0-or-later).",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/143963999?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/Androtim/MiniXS"
+      "htmlUrl": "https://github.com/Androtim/MiniXS",
+      "latestRelease": {
+        "tag": "v2.1.2",
+        "name": "MiniXS v2.1.2",
+        "publishedAt": "2026-12-11T15:56:42Z",
+        "htmlUrl": "https://github.com/Androtim/MiniXS/releases/tag/v2.1.2",
+        "highlights": [
+          "Lower RAM & commit footprint (Moonshot v3): Significant peak working-set and private-commit reductions plus higher 1% lows and faster CPU frame prep.",
+          "D3D12 Tight Alignment (LARP_TIGHT_ALIGNMENT, opt-out =0): Tight-aligned placed textures (VictoryX-dev/Revive / Szabolcs05) for lower VRAM usage and extra headroom.",
+          "Tier-aware VRAM streaming & 6 GB / 4 GB stability: Per-frame distance-based streaming pressure (larpcity/larp#5690) with tier-aware pool & figure targets (< 6200 MiB vs >= 6200 MiB) preventing PCIe spill on 4–6 GB GPUs while keeping 8 GB+ anti-spill headroom.",
+          "Zero-cache CPU & draw-loop speedups: Lock-free descriptor made_ready fast path, 4-byte packed HostList::scratch_words (larpcity/larp#2776), hoisted draw context + per-list byte_views cache + dirty skips, affine per-thread command-allocator pools, native insertq thunks, batched mip retirement, single-pass COM-deduped rt::live() + in-place BLAS compaction…",
+          "AMD Windows 0x887A0006 / 0x887A0005 fixes: LARP_EMPTY_TLAS_FALLBACK (default off on native Windows AMD when LARP_HW_RT=0) and LARP_COPY_ENHANCED_BARRIER (default off on AMD, larpcity/larp#2593).",
+          "Bounded card waits & better diagnostics: 1 s bounded GetDeviceRemovedReason waits (larpcity/larp@11d75f2a), DRED command-list naming (#566), clearer missing-DLL / log-dir diagnostics, and static CRT linking (#549) so MiniXS.exe has zero Visual C++ Redistributable dependency."
+        ]
+      }
     },
     "iceboerg00/larp-amd": {
       "slug": "iceboerg00/larp-amd",
       "status": 200,
       "stars": 3173,
       "forks": 407,
-      "openIssues": 124,
+      "openIssues": 126,
       "pushedAt": "2026-12-13T02:26:02Z",
       "language": "HLSL",
       "description": "larp (CNF Build) - GPL-3.0-or-later Xbox Series to Windows D3D12 compatibility layer source (commit 1c2a608). No game files, code, or assets.",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/185273076?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/iceboerg00/larp-amd"
+      "htmlUrl": "https://github.com/iceboerg00/larp-amd",
+      "latestRelease": {
+        "tag": "amd-4.7.3",
+        "name": "larp-amd-4.7.3",
+        "publishedAt": "2026-12-13T02:27:14Z",
+        "htmlUrl": "https://github.com/iceboerg00/larp-amd/releases/tag/amd-4.7.3",
+        "highlights": [
+          "The pipeline build finishes on PCs short of memory (issues 1142, 1140). At a first start the count stopped a few short of its end and the game stayed at its title for good: 10 short with 12 CPU threads, 14 with 16. While Windows has little memory left to commit, the build workers past the first two wait; they waited with a pipeline already taken, so the…",
+          "RX 6000: dark shadows (issue 1117). 4.7.1 left these cards without a compute queue of their own as a precaution; that made the shadows dark. They have it again, as every other card. ASYNC_COMPUTE=1 in \"Advanced switches\" is no longer needed.",
+          "The display stays on with a controller alone (issue 1107). Windows was never asked to keep it on, so it went off after its idle time in the middle of play.",
+          "Button prompts set to auto (issue 1108): a mouse at rest that reports a count now and then no longer switches the prompts from a controller to the keyboard. The mouse counts once it has moved.",
+          "Windows memory (issues 1116, 1149, 1151): with a page file of a fixed size and less than 56 GB of RAM and page file together, the Play page says so at the top of \"This PC\", with the steps and a button that opens the Windows setting. The game needs about 25 GB beside everything else that runs, and a page file that cannot grow leaves Windows without memory to…",
+          "Keys (issues 1110, 1112): the Controls page showed other keys than the game plays with while controls.ini names none, and the first key changed switched all the others to those and turned keyboard driving off. The page now shows the keys in use, and the first change writes the whole layout."
+        ]
+      }
     },
     "DekompileDisDih/larp-xmem": {
       "slug": "DekompileDisDih/larp-xmem",
@@ -8373,8 +8417,23 @@
       "pushedAt": "2026-12-13T18:04:12Z",
       "language": "Rust",
       "description": "VIctory Bogdy — open-source compatibility runtime for Windows x64. V2.1: AMD Radeon (gameplay tested) and NVIDIA GeForce (experimental). GPL-3.0. Launcher and releases in Releases.",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/183101937?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/ByBogdy/victory-bogdy"
+      "htmlUrl": "https://github.com/ByBogdy/victory-bogdy",
+      "latestRelease": {
+        "tag": "v2.2.0",
+        "name": "VIctory Bogdy V2.2.0",
+        "publishedAt": "2026-12-13T17:57:40Z",
+        "htmlUrl": "https://github.com/ByBogdy/victory-bogdy/releases/tag/v2.2.0",
+        "highlights": [
+          "New engine base. On a first start on Radeon, frame generation is Intel XeSS 2x and ray tracing is on (turn it off in the launcher or F10 for more FPS); AMD FSR 4.1 frame generation can be picked in F10. Changing the frame generator needs a restart. Your existing settings are kept.",
+          "New F10 engine menu and F9 performance panel; only the options of your graphics card are shown.",
+          "Sharper road surface on a first start, your own settings are kept (texture distance 1.5, 16x anisotropic filtering, motion blur off).",
+          "Launcher 1.5.0: prepares shaders once and recognises them on later starts; each runtime file is downloaded once per PC.",
+          "Bogdy Menu 0.3.1 (F2), optional.",
+          "The first start prepares the shaders again and takes a long time, even after an earlier version. It happens once. Back up your saved games first."
+        ]
+      }
     },
     "JustNowaa/JustCity": {
       "slug": "JustNowaa/JustCity",
@@ -8385,20 +8444,46 @@
       "pushedAt": "2026-12-07T17:23:29Z",
       "language": "Rust",
       "description": null,
+      "avatarUrl": "https://avatars.githubusercontent.com/u/339335034?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/JustNowaa/JustCity"
+      "htmlUrl": "https://github.com/JustNowaa/JustCity",
+      "latestRelease": {
+        "tag": "v0.1.5",
+        "name": "JustCity v0.1.5",
+        "publishedAt": "2026-12-07T17:24:37Z",
+        "htmlUrl": "https://github.com/JustNowaa/JustCity/releases/tag/v0.1.5",
+        "highlights": [
+          "Yeni en düşük ayrıntı düzeyi (\"Patates\"): başlatıcıdan seçilir, kendiliğinden gelmez. Kısa çizim mesafesi, tek gölge katmanı, düşük dokular, 540p + DLSS performans, yarı trafik ve yaya. Güçlü kartlarda diğer düzeyler olduğu gibi duruyor.",
+          "Doku akışı Kademe 2 varsayılan açık: elle açmaya gerek yok. Başlatıcıdan Kademe 1'e alınabilir ya da kapatılabilir.",
+          "Küçük kartlara özel bellek düzeni (sıcak sayfalar önce): kendiliğinden devreye girer.",
+          "DLSS / FSR açıkken oyunun kendi TAA'sı kapanır.",
+          "RTX 4050 Laptop 6 GB, açık dünya, en düşük düzey: 15-20 fps → yaklaşık 25 fps.",
+          "Aynı kartta ev içi sahnede düzeyler arasında fark yok (23-25 fps)."
+        ]
+      }
     },
     "lobomfz/VIctory-xmem": {
       "slug": "lobomfz/VIctory-xmem",
       "status": 200,
-      "stars": 2283,
+      "stars": 2284,
       "forks": 535,
-      "openIssues": 425,
+      "openIssues": 426,
       "pushedAt": "2026-12-13T17:03:22Z",
       "language": "Rust",
       "description": null,
+      "avatarUrl": "https://avatars.githubusercontent.com/u/24996359?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/lobomfz/VIctory-xmem"
+      "htmlUrl": "https://github.com/lobomfz/VIctory-xmem",
+      "latestRelease": {
+        "tag": "xmemlauncher-latest",
+        "name": "Xmemlauncher (Latest Flatpak Bundle)",
+        "publishedAt": "2026-12-07T21:54:26Z",
+        "htmlUrl": "https://github.com/lobomfz/VIctory-xmem/releases/tag/xmemlauncher-latest",
+        "highlights": [
+          "Prebuilt single-file Flatpak bundle for Xmemlauncher (io.github.tim_van_oudheusden.Xmemlauncher, branch stable), built from commit 508e6954dbc1f46649936d6616ea09ac901de05e.",
+          "From your VIctory-xmem checkout:"
+        ]
+      }
     },
     "niansi12580/kestrel-next": {
       "slug": "niansi12580/kestrel-next",
@@ -8409,8 +8494,23 @@
       "pushedAt": "2026-12-13T14:46:35Z",
       "language": "HLSL",
       "description": "Kestrel-Next — Fused Gen-2 UMA/DXR Direct3D 12 runtime, AVX2/AVX-512 hot recompiler, Tactical Slate HUD & 1:1 PC MnK",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/255052750?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/niansi12580/kestrel-next"
+      "htmlUrl": "https://github.com/niansi12580/kestrel-next",
+      "latestRelease": {
+        "tag": "v0.20.1",
+        "name": "Kestrel-Next v0.20.1 — Background texture preparation",
+        "publishedAt": "2026-12-13T14:48:00Z",
+        "htmlUrl": "https://github.com/niansi12580/kestrel-next/releases/tag/v0.20.1",
+        "highlights": [
+          "The queue holds up to 128 weak references. Items expire after 40 ms or when a batch is taken. Under memory pressure or when work arrives too late, textures are created on demand as before. VR and Wine keep the previous path.",
+          "Compare: run .\\start-kestrel-next.cmd -NoMipAhead to disable pre-creation for one launch. Start normally to restore it. Optional -PacingTrace enables the mip ahead window counters.",
+          "Unchanged: graphics settings, saves, shader and pipeline cache formats, NVIDIA DLSS-G/Reflex and Radeon FSR frame pacing. Frame generation remains off by default on new installs.",
+          "队列最多保留 128 个弱引用，超过 40 毫秒或已被提交线程取走的批次不再预建。显存、内存或系统提交余量不足时按需创建。VR 和 Wine 保持原策略。",
+          "临时关闭： 在解压目录运行 .\\start-kestrel-next.cmd -NoMipAhead，下次正常启动自动恢复。需要对照日志时可加 -PacingTrace。",
+          "不改画质、存档、着色器和管线缓存格式，不改变 N 卡 DLSS-G / Reflex 与 A 卡 FSR 帧节奏策略。新安装默认不开帧生成。"
+        ]
+      }
     },
     "bymsec/victory-rx580": {
       "slug": "bymsec/victory-rx580",
@@ -8421,8 +8521,10 @@
       "pushedAt": "2026-12-09T23:42:10Z",
       "language": "Rust",
       "description": "VIctory fork that runs the game on GPUs without mesh shaders, tested on RX 580 8 GB. Old Wolf launcher included.",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/53843624?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/bymsec/victory-rx580"
+      "htmlUrl": "https://github.com/bymsec/victory-rx580",
+      "latestRelease": null
     },
     "a76374915-coder/smoothlarp": {
       "slug": "a76374915-coder/smoothlarp",
@@ -8433,8 +8535,23 @@
       "pushedAt": "2026-12-08T16:14:53Z",
       "language": "HLSL",
       "description": "larp (CNF Build) - GPL-3.0-or-later Xbox Series to Windows D3D12 compatibility layer source (commit 1c2a608). No game files, code, or assets.",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/333433132?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/a76374915-coder/smoothlarp"
+      "htmlUrl": "https://github.com/a76374915-coder/smoothlarp",
+      "latestRelease": {
+        "tag": "v1.2.4.1-zyanth",
+        "name": "larp v1.2.4.1 — Fixed by Zyanth (Discord)",
+        "publishedAt": "2026-12-08T16:12:56Z",
+        "htmlUrl": "https://github.com/a76374915-coder/smoothlarp/releases/tag/v1.2.4.1-zyanth",
+        "highlights": [
+          "Fixed: DLSS pink/white blobs and purple outlines: no NaN or infinity reaches DLSS or NIS.",
+          "Fixed: flat 8x4 blocks in lighting and lamp shadows on NVIDIA.",
+          "Fixed: HDR10 with frame generation and the overlays; menus at paper white, HDR metadata at the",
+          "Kept from v1.2.4-zyanth: Streamline frame generation as an option, ultrawide fix (VI-Ultrawide), frame gen on its",
+          "The 10-bit PQ format is kept through frame generation and the overlays.",
+          "The F10 and F3 panels are drawn at paper white, and HDR10 metadata says the display's peak."
+        ]
+      }
     },
     "Kiloutre/kilo-nvidia": {
       "slug": "Kiloutre/kilo-nvidia",
@@ -8445,8 +8562,20 @@
       "pushedAt": "2026-12-03T07:07:35Z",
       "language": "Rust",
       "description": "GTA VI (Xbox Series build) compatibility layer, NVIDIA-tuned fork of VIctory",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/11745692?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/Kiloutre/kilo-nvidia"
+      "htmlUrl": "https://github.com/Kiloutre/kilo-nvidia",
+      "latestRelease": {
+        "tag": "landing11",
+        "name": "landing11",
+        "publishedAt": "2026-12-03T07:07:44Z",
+        "htmlUrl": "https://github.com/Kiloutre/kilo-nvidia/releases/tag/landing11",
+        "highlights": [
+          "The current play build: the best measured build so far (run 1 in the README: 43.9 ms median, 57 ms p95, no frame of 250 ms or more, 23.1 GiB private commit, kitchen scene, RTX 5070 Ti, Ryzen 9 5900X, 32 GB).",
+          "Contents: Play-VIctory.cmd and target\\release\\ with victory.exe and NVIDIA's Streamline/DLSS runtime.",
+          "Use: unzip anywhere, set VICTORY_GAME_DIR to your own folder with game_scarlett_master.exe, run Play-VIctory.cmd."
+        ]
+      }
     },
     "VictoryX-dev/Revive": {
       "slug": "VictoryX-dev/Revive",
@@ -8457,8 +8586,10 @@
       "pushedAt": "2026-12-14T00:34:18Z",
       "language": "HLSL",
       "description": "An experimental Xbox Series compatibility runtime for Windows, focused on native execution, rendering accuracy and performance.",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/364206247?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/VictoryX-dev/Revive"
+      "htmlUrl": "https://github.com/VictoryX-dev/Revive",
+      "latestRelease": null
     },
     "Praisser/DarlingLucia": {
       "slug": "Praisser/DarlingLucia",
@@ -8469,8 +8600,23 @@
       "pushedAt": "2026-12-13T18:28:23Z",
       "language": "HLSL",
       "description": "A Port For Running Xbox Title On Pc",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/134952940?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/Praisser/DarlingLucia"
+      "htmlUrl": "https://github.com/Praisser/DarlingLucia",
+      "latestRelease": {
+        "tag": "v2.4.8",
+        "name": "DarlingLucia v2.4.8",
+        "publishedAt": "2026-12-13T18:44:49Z",
+        "htmlUrl": "https://github.com/Praisser/DarlingLucia/releases/tag/v2.4.8",
+        "highlights": [
+          "Faster GPU path (PR #9 by Krighz): VODKA replacement shaders (27 new, 86 updated), a shader optimizer (LARP_SHADER_OPT, on by default; =0 turns it off), Zero-GS rectangle expansion and CPU submit-path savings.",
+          "Measured on the baseline laptop (1280x720 -> 1080p, warm cache) against v2.4.6: busy scenes 20.1 -> 23.0 fps (3.5-5.5k draws) and 19.4 -> 21.7 fps (5.5k+ draws); CPU time preparing each frame 7.6 -> 4.2 ms; worst-1% frame gap 128 -> 98 ms.",
+          "Built-in NVIDIA structured shadow shader now turns on by itself on drivers 616-620.",
+          "Fix for a Close() failure on compute command lists.",
+          "Includes everything from v2.4.7 (DualSense support, Ray Reconstruction DLL in Setup DLSS, each launcher install runs its own game).",
+          "perf(shader,gpu): port VODKA replacement shaders, IR/DXIL optimizer (LARP_SHADER_OPT), Zero-GS rects & Phase B CPU polish by @Krighz in https://github.com/Praisser/DarlingLucia/pull/9"
+        ]
+      }
     },
     "MiguelSilva34/fatality": {
       "slug": "MiguelSilva34/fatality",
@@ -8481,20 +8627,32 @@
       "pushedAt": "2026-12-05T14:13:12Z",
       "language": "Rust",
       "description": "GTA VI (Xbox Series version) on Windows PC, using your own copy. No game files included. Discord: discord.gg/projectfinality",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/191617533?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/MiguelSilva34/fatality"
+      "htmlUrl": "https://github.com/MiguelSilva34/fatality",
+      "latestRelease": null
     },
     "VexFlint/Flint-VI": {
       "slug": "VexFlint/Flint-VI",
       "status": 200,
       "stars": 2,
       "forks": 0,
-      "openIssues": 2,
-      "pushedAt": "2026-12-14T01:41:21Z",
+      "openIssues": 0,
+      "pushedAt": "2026-12-14T02:15:49Z",
       "language": "HLSL",
       "description": "Flint-VI: Linux/Proton + AMD RADV enhancements for the Xbox Series compatibility layer (GPL-3.0, no game files).",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/127800046?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/VexFlint/Flint-VI"
+      "htmlUrl": "https://github.com/VexFlint/Flint-VI",
+      "latestRelease": {
+        "tag": "v0.4.4",
+        "name": "Flint-VI v0.4.4",
+        "publishedAt": "2026-12-14T00:56:45Z",
+        "htmlUrl": "https://github.com/VexFlint/Flint-VI/releases/tag/v0.4.4",
+        "highlights": [
+          "fix(updater): copy every file at the Windows package root by @VexFlint in https://github.com/VexFlint/Flint-VI/pull/20"
+        ]
+      }
     },
     "DelusionalWizard/DelusionFix": {
       "slug": "DelusionalWizard/DelusionFix",
@@ -8505,8 +8663,10 @@
       "pushedAt": "2026-12-13T06:29:05Z",
       "language": "HLSL",
       "description": "Delusion (formerly DelusionFix): a larp build and launcher tuned for 8 GB GPUs",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/142285325?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/DelusionalWizard/Delusion"
+      "htmlUrl": "https://github.com/DelusionalWizard/Delusion",
+      "latestRelease": null
     },
     "dasidk/bandaid": {
       "slug": "dasidk/bandaid",
@@ -8517,8 +8677,10 @@
       "pushedAt": "2026-12-09T17:30:39Z",
       "language": "HLSL",
       "description": null,
+      "avatarUrl": "https://avatars.githubusercontent.com/u/366684278?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/dasidk/bandaid"
+      "htmlUrl": "https://github.com/dasidk/bandaid",
+      "latestRelease": null
     },
     "hacktymusprime/ctavi": {
       "slug": "hacktymusprime/ctavi",
@@ -8529,8 +8691,10 @@
       "pushedAt": "2026-12-08T10:51:47Z",
       "language": "Rust",
       "description": null,
+      "avatarUrl": "https://avatars.githubusercontent.com/u/363385390?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/hacktymusprime/ctavi"
+      "htmlUrl": "https://github.com/hacktymusprime/ctavi",
+      "latestRelease": null
     },
     "SandBar-developer/VIctory-SandBar": {
       "slug": "SandBar-developer/VIctory-SandBar",
@@ -8541,8 +8705,10 @@
       "pushedAt": "2026-12-09T19:39:04Z",
       "language": "Rust",
       "description": "VIctory continued: a unified-memory / resizable-BAR memory model for running an Xbox Series title on PC (D3D12)",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/363699494?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/SandBar-developer/VIctory-SandBar"
+      "htmlUrl": "https://github.com/SandBar-developer/VIctory-SandBar",
+      "latestRelease": null
     },
     "Awakelol/VIvid-8GB": {
       "slug": "Awakelol/VIvid-8GB",
@@ -8553,8 +8719,10 @@
       "pushedAt": "2026-12-10T19:54:55Z",
       "language": "HLSL",
       "description": "VIvid-8GB: a compatibility runtime tuned for 8 GB AMD cards (GPL-3.0). Bring your own game files.",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/80843409?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/Awakelol/VIvid-8GB"
+      "htmlUrl": "https://github.com/Awakelol/VIvid-8GB",
+      "latestRelease": null
     },
     "LovelyCrybaby/thanos-larp": {
       "slug": "LovelyCrybaby/thanos-larp",
@@ -8565,8 +8733,10 @@
       "pushedAt": "2026-12-10T22:54:27Z",
       "language": "HLSL",
       "description": null,
+      "avatarUrl": "https://avatars.githubusercontent.com/u/293812222?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/LovelyCrybaby/thanos-larp"
+      "htmlUrl": "https://github.com/LovelyCrybaby/thanos-larp",
+      "latestRelease": null
     },
     "iamsandakelum/ravana": {
       "slug": "iamsandakelum/ravana",
@@ -8577,8 +8747,10 @@
       "pushedAt": "2026-12-13T23:31:14Z",
       "language": "Rust",
       "description": "While others built bridges, Ravana flew. Run your own Xbox Series copy of a supported game natively on a Windows PC on real 30+ fps with no frame generation required. With love from Sri Lanka, to the world.",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/67854038?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/iamsandakelum/ravana"
+      "htmlUrl": "https://github.com/iamsandakelum/ravana",
+      "latestRelease": null
     },
     "Korruptt-cd/K0rruptt": {
       "slug": "Korruptt-cd/K0rruptt",
@@ -8589,8 +8761,10 @@
       "pushedAt": "2026-12-11T17:39:14Z",
       "language": "HLSL",
       "description": "Darner's & Larps's fork for 16 GB RAM / 8 GB GPU PCs: a memory fix (about 2 GB less RAM) and a one-command launcher with tested settings. Source only, no game files.",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/363346589?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/Korruptt-cd/K0rruptt"
+      "htmlUrl": "https://github.com/Korruptt-cd/K0rruptt",
+      "latestRelease": null
     },
     "liam281648-web/GTA-VI-PORT-LATOR": {
       "slug": "liam281648-web/GTA-VI-PORT-LATOR",
@@ -8601,8 +8775,10 @@
       "pushedAt": "2026-12-09T22:54:07Z",
       "language": "Python",
       "description": "Lator is an experimental GTA VI port developed rapidly using Victory and existing porting layers. It achieves up to 65 FPS in UI menus and 5–15 FPS during active gameplay on 16GB of RAM. Built for reverse-engineering and performance benchmarking.",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/230700856?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/liam281648-web/lator"
+      "htmlUrl": "https://github.com/liam281648-web/lator",
+      "latestRelease": null
     },
     "AGVibecoder/Kestrel": {
       "slug": "AGVibecoder/Kestrel",
@@ -8613,8 +8789,10 @@
       "pushedAt": "2026-12-14T00:12:19Z",
       "language": "HLSL",
       "description": null,
+      "avatarUrl": "https://avatars.githubusercontent.com/u/292943841?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/AGVibecoder/Kestrel"
+      "htmlUrl": "https://github.com/AGVibecoder/Kestrel",
+      "latestRelease": null
     },
     "vi-gilante/vigilante": {
       "slug": "vi-gilante/vigilante",
@@ -8625,8 +8803,10 @@
       "pushedAt": "2026-12-13T23:48:42Z",
       "language": "HLSL",
       "description": "VIgilante",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/366756371?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/vi-gilante/vigilante"
+      "htmlUrl": "https://github.com/vi-gilante/vigilante",
+      "latestRelease": null
     },
     "luannzin/port-gellhorn": {
       "slug": "luannzin/port-gellhorn",
@@ -8637,8 +8817,10 @@
       "pushedAt": "2026-12-13T22:03:23Z",
       "language": "Rust",
       "description": "GTA VI's Xbox Series build on a small PC (RX 7600 8 GB, Xeon E5-2680 v4, 16 GB). 0.13.1 on larp with our own PC layer: 36 to 38 fps city, 2560x1440 on a 1440p monitor, 60 shown with frame generation, achievements kept on the PC, real 16-bit shader math, ray tracing. One-file launcher. No game files",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/107646613?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/luannzin/port-gellhorn"
+      "htmlUrl": "https://github.com/luannzin/port-gellhorn",
+      "latestRelease": null
     },
     "xavisauque1/victory-sauque1": {
       "slug": "xavisauque1/victory-sauque1",
@@ -8649,8 +8831,10 @@
       "pushedAt": "2026-12-03T22:08:17Z",
       "language": "Rust",
       "description": null,
+      "avatarUrl": "https://avatars.githubusercontent.com/u/322775755?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/xavisauque1/victory-sauque1"
+      "htmlUrl": "https://github.com/xavisauque1/victory-sauque1",
+      "latestRelease": null
     },
     "rxmanocontact-del/LimberDev-main": {
       "slug": "rxmanocontact-del/LimberDev-main",
@@ -8661,8 +8845,10 @@
       "pushedAt": "2026-12-12T19:59:17Z",
       "language": "HLSL",
       "description": "A compatibility layer that runs the Xbox Series build of the title on NVIDIA RTX hardware. Series X profile at 2560x1440, DLSS upscaling, 2x-6x DLSS frame generation, an in-game F1 settings menu and F3 performance overlay. Tested at ~26-30 fps on an RTX 4060 Ti 16GB. No game files or NVIDIA SDK files included — bring your own dump.",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/359745296?v=4",
       "archived": false,
-      "htmlUrl": "https://github.com/rxmanocontact-del/LimberDev-main"
+      "htmlUrl": "https://github.com/rxmanocontact-del/LimberDev-main",
+      "latestRelease": null
     }
   }
 }

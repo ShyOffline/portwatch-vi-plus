@@ -26,6 +26,7 @@ import type {
   LiveTelemetryMeta,
   OfficialRadarItem,
   PortBuild,
+  RtMode,
   WatchlistEntry,
 } from './types/telemetry'
 
@@ -37,10 +38,9 @@ function loadInitialWatchlist(validIds: Set<string>): WatchlistEntry[] {
     if (raw === null) return DEFAULT_DEMO_WATCHLIST
     const parsed = JSON.parse(raw)
     if (Array.isArray(parsed)) {
-      const cleaned = parsed.filter(
+      return parsed.filter(
         (e) => e && typeof e.buildId === 'string' && validIds.has(e.buildId),
       )
-      return cleaned
     }
   } catch {
     // Fallback if storage is unavailable
@@ -64,25 +64,25 @@ export default function App() {
     loadInitialWatchlist(new Set(INITIAL_LIVE_DATASET.builds.map((b) => b.id))),
   )
 
-  // Global rendering telemetry filters shared across Leaderboard, Estimator, and Comparator
-  const [rtOn, setRtOn] = useState(false)
+  // Default to 'best' mode (matching PortWatch VI), with instant RT on / RT off switching
+  const [rtMode, setRtMode] = useState<RtMode>('best')
   const [upscaled, setUpscaled] = useState(false)
 
-  // Expanded build row & pinned comparison builds (real top 3 verified PortWatch Lab leaders)
-  const [expandedBuildId, setExpandedBuildId] = useState<string | null>('vodka')
+  // Start collapsed so first-paint Race page is calm and airy; click any build to inspect release notes & splits
+  const [expandedBuildId, setExpandedBuildId] = useState<string | null>(null)
   const [compareIds, setCompareIds] = useState<string[]>([
     'vodka',
     'cnf',
     'larp-amd',
   ])
 
-  // Track user-submitted local events so live sync doesn't wipe them
   const [localReports, setLocalReports] = useState<ChangeFeedEvent[]>([])
-
-  // Benchmark submission modal state
   const [submitModalOpen, setSubmitModalOpen] = useState(false)
   const [submitTargetBuildId, setSubmitTargetBuildId] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+
+  const rtOnBool = rtMode === 'on'
+  const handleToggleRtBool = (on: boolean) => setRtMode(on ? 'on' : 'off')
 
   const syncLiveTelemetry = useCallback(
     async (manual = false) => {
@@ -98,13 +98,13 @@ export default function App() {
         setRadarItems(live.officialRadar)
         if (manual) {
           setToast(
-            `Live telemetry synced from ${live.meta.sourceRepo} & GitHub API (${live.meta.totalTesters.toLocaleString()} testers · ${live.builds.length} projects).`,
+            `Live data synced from ${live.meta.sourceRepo} & GitHub (${live.meta.totalTesters.toLocaleString()} testers · ${live.builds.length} projects).`,
           )
         }
       } catch {
         if (manual) {
           setToast(
-            'Could not reach GitHub live feeds right now — displaying the latest synced real snapshot.',
+            'Could not reach GitHub live feeds right now — displaying the latest synced snapshot.',
           )
         }
       } finally {
@@ -114,7 +114,6 @@ export default function App() {
     [localReports],
   )
 
-  // Automatically fetch live PortWatch VI + GitHub repo metadata on initial mount
   useEffect(() => {
     let cancelled = false
     fetchLivePortwatchDataset(BUNDLED_SNAPSHOT.githubRepos ?? {}, false)
@@ -129,7 +128,7 @@ export default function App() {
         setRadarItems(live.officialRadar)
       })
       .catch(() => {
-        // Keep bundled live snapshot if offline or rate-limited
+        // Keep bundled live snapshot if offline
       })
     return () => {
       cancelled = true
@@ -165,7 +164,7 @@ export default function App() {
         {
           buildId: build.id,
           starredAt: new Date().toISOString(),
-          baselineScore: getBuildPlayabilityScore(build, false),
+          baselineScore: getBuildPlayabilityScore(build, 'best'),
           baselineFps3d: build.telemetry.world3d.rtOff.nativeAvg,
         },
         ...prev,
@@ -267,7 +266,6 @@ export default function App() {
       nextTesters >= VERIFIED_TESTER_THRESHOLD
 
     const nextTier = promoted ? 'verified' : target.tier
-
     const currentScore = getBuildPlayabilityScore(target, submission.rtEnabled)
     const subComputed = computeWeightedSubScore(nextSubMetrics)
     const updatedScore =
@@ -328,122 +326,122 @@ export default function App() {
     setLocalReports((prev) => [newEvent, ...prev])
     setFeedEvents((prev) => [newEvent, ...prev])
     setToast(
-      `Lab report recorded for ${target.name}: ${nextSamples} samples (Score ${updatedScore.toFixed(1)}/100)${promoted ? ' — Promoted to Lab Verified!' : ''}`,
+      `Lab report recorded for ${target.name}: ${nextSamples} samples (Score ${updatedScore.toFixed(1)}%)${promoted ? ' — Promoted to Ranked!' : ''}`,
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0B0F] text-[#E8EDF5]">
+    <div className="min-h-screen bg-[#090B10] text-[#EDF2FA]">
       <Navbar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         compareCount={compareIds.length}
         watchlistCount={watchlist.length}
         feedCount={feedEvents.length}
+        syncedAt={meta.syncedAt}
         sourceMode={meta.sourceMode}
         isSyncing={isSyncing}
         onSyncNow={() => void syncLiveTelemetry(true)}
         onOpenSubmitModal={() => handleOpenLogModal()}
       />
 
-      <main className="mx-auto max-w-[1440px] space-y-5 px-4 py-5 sm:px-6 lg:py-6">
-        <DisclaimerBanner />
-
+      {/* Spacious Centered Editorial Container */}
+      <main className="mx-auto max-w-[980px] space-y-6 px-4 py-7 sm:px-6 lg:py-9">
         {activeTab === 'race' && (
-          <HeroTelemetry
+          <>
+            <HeroTelemetry
+              builds={builds}
+              meta={meta}
+              rtMode={rtMode}
+              onInspectBuild={handleInspectBuild}
+              onOpenSubmitModal={() => handleOpenLogModal()}
+            />
+
+            <DisclaimerBanner />
+
+            <Leaderboard
+              builds={builds}
+              rtMode={rtMode}
+              onChangeRtMode={setRtMode}
+              upscaled={upscaled}
+              onToggleUpscaled={setUpscaled}
+              expandedBuildId={expandedBuildId}
+              onToggleExpand={(id) =>
+                setExpandedBuildId((prev) => (prev === id ? null : id))
+              }
+              starredIds={starredIds}
+              onToggleStar={handleToggleStar}
+              compareIds={compareIds}
+              onToggleCompare={handleToggleCompare}
+              onLogReport={(id) => handleOpenLogModal(id)}
+              onOpenEstimator={() => setActiveTab('estimator')}
+            />
+          </>
+        )}
+
+        {activeTab === 'estimator' && (
+          <FpsEstimator
             builds={builds}
-            meta={meta}
-            rtOn={rtOn}
+            rtOn={rtOnBool}
+            onToggleRt={handleToggleRtBool}
+            upscaled={upscaled}
+            onToggleUpscaled={setUpscaled}
             onInspectBuild={handleInspectBuild}
           />
         )}
 
-        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_316px]">
-          <div className="min-w-0">
-            {activeTab === 'race' && (
-              <Leaderboard
-                builds={builds}
-                rtOn={rtOn}
-                onToggleRt={setRtOn}
-                upscaled={upscaled}
-                onToggleUpscaled={setUpscaled}
-                expandedBuildId={expandedBuildId}
-                onToggleExpand={(id) =>
-                  setExpandedBuildId((prev) => (prev === id ? null : id))
-                }
-                starredIds={starredIds}
-                onToggleStar={handleToggleStar}
-                compareIds={compareIds}
-                onToggleCompare={handleToggleCompare}
-                onLogReport={(id) => handleOpenLogModal(id)}
-              />
-            )}
+        {activeTab === 'compare' && (
+          <Comparator
+            builds={builds}
+            compareIds={compareIds}
+            onSetCompareIds={setCompareIds}
+            rtOn={rtOnBool}
+            onToggleRt={handleToggleRtBool}
+            upscaled={upscaled}
+            onToggleUpscaled={setUpscaled}
+          />
+        )}
 
-            {activeTab === 'estimator' && (
-              <FpsEstimator
-                builds={builds}
-                rtOn={rtOn}
-                onToggleRt={setRtOn}
-                upscaled={upscaled}
-                onToggleUpscaled={setUpscaled}
-                onInspectBuild={handleInspectBuild}
-              />
-            )}
-
-            {activeTab === 'compare' && (
-              <Comparator
-                builds={builds}
-                compareIds={compareIds}
-                onSetCompareIds={setCompareIds}
-                rtOn={rtOn}
-                onToggleRt={setRtOn}
-                upscaled={upscaled}
-                onToggleUpscaled={setUpscaled}
-              />
-            )}
-
-            {activeTab === 'feed' && (
-              <ChangeFeed
-                events={feedEvents}
-                onInspectBuild={handleInspectBuild}
-              />
-            )}
-
-            {activeTab === 'watchlist' && (
-              <Watchlist
-                builds={builds}
-                entries={watchlist}
-                onToggleStar={handleToggleStar}
-                onImportWatchlist={setWatchlist}
-                onInspectBuild={handleInspectBuild}
-              />
-            )}
+        {activeTab === 'feed' && (
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <ChangeFeed
+              events={feedEvents}
+              onInspectBuild={handleInspectBuild}
+            />
+            <div className="lg:sticky lg:top-20">
+              <OfficialRadar items={radarItems} />
+            </div>
           </div>
+        )}
 
-          {/* Official PC Port Radar & Live News Sidebar */}
-          <div className="xl:sticky xl:top-20">
-            <OfficialRadar items={radarItems} />
-          </div>
-        </div>
+        {activeTab === 'watchlist' && (
+          <Watchlist
+            builds={builds}
+            entries={watchlist}
+            onToggleStar={handleToggleStar}
+            onImportWatchlist={setWatchlist}
+            onInspectBuild={handleInspectBuild}
+          />
+        )}
       </main>
 
-      <footer className="mt-10 border-t border-white/[0.07] bg-[#08090D]">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 py-5 text-xs text-[#6B778F] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <footer className="mt-14 border-t border-white/[0.06] bg-[#07090E]">
+        <div className="mx-auto flex max-w-[980px] flex-col gap-2 px-4 py-6 text-xs text-[#6B778F] sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
             <strong className="font-display text-[#C4CFE2]">PortWatch VI+</strong> ·
-            MIT License · Live community telemetry sourced from{' '}
+            MIT License · Live data via{' '}
             <a
               href="https://github.com/4lwayz/portwatch-vi"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#00F0FF] hover:underline"
+              className="text-[#00E5FF] hover:underline"
             >
               4lwayz/portwatch-vi
             </a>{' '}
-            &amp; GitHub REST API · Not affiliated with Rockstar Games or Take-Two.
+            &amp; GitHub API · Unofficial community tracker.
           </p>
           <p className="font-telemetry text-[11px]">
-            Zero game files hosted · Clean-room benchmarks only
+            Zero game files hosted
           </p>
         </div>
       </footer>
@@ -462,9 +460,9 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className="animate-drawer fixed right-4 bottom-4 z-50 flex max-w-md items-center gap-2.5 rounded-xl border border-[#00F0FF]/35 bg-[#0D131D]/95 px-4 py-3 text-xs text-[#E8EDF5] shadow-2xl backdrop-blur-md"
+          className="animate-drawer fixed right-4 bottom-4 z-50 flex max-w-md items-center gap-2.5 rounded-xl border border-[#00E5FF]/35 bg-[#0D131D]/95 px-4 py-3 text-xs text-[#E8EDF5] shadow-2xl backdrop-blur-md"
         >
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00F0FF]" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00E5FF]" />
           <span>{toast}</span>
           <button
             type="button"

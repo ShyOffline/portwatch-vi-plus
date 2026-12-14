@@ -288,14 +288,14 @@ export function FpsEstimator({
               <optgroup label="Desktop GPUs">
                 {GPU_PROFILES.filter((g) => !g.isHandheld).map((g) => (
                   <option key={g.id} value={g.id}>
-                    {g.name} ({g.vramGb} GB VRAM)
+                    {g.name} · {g.vramGb} GB
                   </option>
                 ))}
               </optgroup>
               <optgroup label="Handheld APUs">
                 {GPU_PROFILES.filter((g) => g.isHandheld).map((g) => (
                   <option key={g.id} value={g.id}>
-                    {g.name} ({g.vramGb} GB alloc.)
+                    {g.name} · {g.vramGb} GB
                   </option>
                 ))}
               </optgroup>

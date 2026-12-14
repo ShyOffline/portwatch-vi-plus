@@ -1,25 +1,18 @@
 import { useEffect, useState } from 'react'
-import {
-  CheckCircle2,
-  Clock,
-  Cpu,
-  Flame,
-  Layers,
-  Monitor,
-  Skull,
-} from 'lucide-react'
+import { ArrowRight, Check, Crown, Monitor, SlidersHorizontal } from 'lucide-react'
 import {
   CONSOLE_LAUNCH_DATE,
   getBuildPlayabilityScore,
+  getEffectiveTelemetry,
 } from '../data/builds'
-import { formatRelativeTime } from '../services/portwatchAdapter'
-import type { LiveTelemetryMeta, PortBuild } from '../types/telemetry'
+import type { LiveTelemetryMeta, PortBuild, RtMode } from '../types/telemetry'
 
 interface HeroTelemetryProps {
   builds: PortBuild[]
   meta: LiveTelemetryMeta
-  rtOn: boolean
+  rtMode: RtMode
   onInspectBuild: (buildId: string) => void
+  onOpenSubmitModal: () => void
 }
 
 function getDaysElapsed(isoStart: string, nowMs: number): number {
@@ -27,225 +20,262 @@ function getDaysElapsed(isoStart: string, nowMs: number): number {
   return Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)))
 }
 
+function BuildAvatar({
+  build,
+  size = 'sm',
+}: {
+  build: PortBuild
+  size?: 'xs' | 'sm'
+}) {
+  const dim = size === 'xs' ? 'h-5 w-5 text-[9px]' : 'h-7 w-7 text-[11px]'
+  if (build.avatarUrl) {
+    return (
+      <img
+        src={build.avatarUrl}
+        alt={build.name}
+        className={`${dim} rounded-full object-cover ring-1 ring-white/20`}
+      />
+    )
+  }
+  return (
+    <span
+      className={`${dim} inline-flex items-center justify-center rounded-full bg-[#1C2336] font-display font-bold text-[#00E5FF] ring-1 ring-white/15`}
+    >
+      {build.name.slice(0, 2).toUpperCase()}
+    </span>
+  )
+}
+
 export function HeroTelemetry({
   builds,
   meta,
-  rtOn,
+  rtMode,
   onInspectBuild,
+  onOpenSubmitModal,
 }: HeroTelemetryProps) {
   const [nowMs, setNowMs] = useState(() => Date.now())
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
 
   useEffect(() => {
     const timer = window.setInterval(() => setNowMs(Date.now()), 60_000)
     return () => window.clearInterval(timer)
   }, [])
 
-  const verifiedBuilds = builds.filter((b) => b.tier === 'verified')
-  const activeBuilds = builds.filter((b) => b.tier !== 'dmca')
-  const dmcaBuilds = builds.filter((b) => b.tier === 'dmca')
+  const verifiedBuilds = builds
+    .filter((b) => b.tier === 'verified')
+    .sort(
+      (a, b) => getBuildPlayabilityScore(b, rtMode) - getBuildPlayabilityScore(a, rtMode),
+    )
 
-  const leader = [...verifiedBuilds].sort(
-    (a, b) => getBuildPlayabilityScore(b, rtOn) - getBuildPlayabilityScore(a, rtOn),
-  )[0]
+  const leader = verifiedBuilds[0]
+  const leaderScore = leader ? getBuildPlayabilityScore(leader, rtMode) : 0
+  const leaderEff = leader ? getEffectiveTelemetry(leader, rtMode, false) : null
+  const topMarkers = verifiedBuilds.slice(0, 6).reverse()
 
-  const leaderScore = leader ? getBuildPlayabilityScore(leader, rtOn) : 0
   const daysSinceConsole = getDaysElapsed(CONSOLE_LAUNCH_DATE, nowMs)
   const daysSinceDrop = getDaysElapsed(meta.exeReleasedAt, nowMs)
+  const activeCount = builds.filter((b) => b.tier !== 'dmca').length
 
-  const top3dOff = Math.max(
-    ...verifiedBuilds.map((b) => b.telemetry.world3d.rtOff.nativeAvg),
-    0,
-  )
-  const top3dOn = Math.max(
-    ...verifiedBuilds.map((b) =>
-      b.telemetry.world3d.rtOn.supported ? b.telemetry.world3d.rtOn.nativeAvg : 0,
-    ),
-    0,
-  )
+  const focusedBuild =
+    (hoveredId ? verifiedBuilds.find((b) => b.id === hoveredId) : null) ?? leader
+  const focusedScore = focusedBuild
+    ? getBuildPlayabilityScore(focusedBuild, rtMode)
+    : leaderScore
 
-  const exeDropLabel = new Date(meta.exeReleasedAt).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
+  const milestones = [
+    { pct: 6, label: 'Exe runs', stagger: false },
+    { pct: 12, label: 'First frame', stagger: true },
+    { pct: 18, label: 'Main menu', stagger: false },
+    { pct: 24, label: 'In the world', stagger: true },
+    { pct: 30, label: 'Playable', stagger: false },
+  ]
 
   return (
     <section
-      aria-label="Hero status telemetry"
-      className="telemetry-card relative overflow-hidden rounded-2xl p-5 sm:p-6 lg:p-7"
+      aria-label="Hero progress summary"
+      className="telemetry-card overflow-hidden rounded-3xl p-6 sm:p-8"
     >
-      {/* Top Row: Question + Unambiguous Verdict */}
-      <div className="flex flex-col gap-4 border-b border-white/[0.07] pb-5 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2 font-telemetry text-[11px] uppercase tracking-wider text-[#7F8BA4]">
-            <span className="inline-flex items-center gap-1.5 text-[#34D399]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-              {meta.sourceMode === 'live' ? 'LIVE GITHUB SYNC' : 'REAL DATA SNAPSHOT'}
-            </span>
-            <span className="text-white/20">/</span>
-            <span>{meta.totalTesters.toLocaleString()} COMMUNITY TESTERS</span>
-            <span className="text-white/20">/</span>
-            <span>{meta.totalReports.toLocaleString()} LAB REPORTS</span>
-            <span className="text-white/20">/</span>
-            <span>SYNCED {formatRelativeTime(meta.syncedAt).toUpperCase()}</span>
-          </div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-[#F3F7FD] sm:text-3xl lg:text-[34px] lg:leading-tight">
-            Does GTA VI run on PC yet?
-          </h1>
-          <p className="max-w-2xl text-sm text-[#94A0B8]">
-            Real PortWatch Lab telemetry: active Xbox Series compatibility layers
-            boot to menus and reach ~27–32 FPS in 3D open-world gameplay on
-            reference hardware ({meta.referenceSpec}), with active shader, RT, and
-            stability caveats.
-          </p>
-        </div>
-
-        {/* Unambiguous Verdict Readout */}
-        <div className="flex flex-col items-start gap-2 rounded-xl border border-[#00F0FF]/25 bg-[#0D131D] px-4 py-3.5 lg:min-w-[300px] lg:items-end">
-          <span className="font-telemetry text-[10px] font-medium uppercase tracking-[0.14em] text-[#8B97AF]">
-            CURRENT LAB VERDICT ({rtOn ? 'RT ON' : 'RT OFF'})
+      {/* Subtle Context Eyebrow */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#7D89A1]">
+        <h1 className="font-sans text-xs font-medium text-[#9AA6BE]">
+          Does GTA VI run on PC yet?{' '}
+          <span className="text-white/20">·</span>{' '}
+          <span className="font-telemetry text-[#7D89A1]">
+            {daysSinceConsole}d since console launch · {daysSinceDrop}d since exe drop
           </span>
-          <div className="flex items-center gap-2.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#00F0FF] shadow-[0_0_10px_#00F0FF]" />
-            <span className="font-telemetry text-base font-bold tracking-wide text-[#00F0FF] sm:text-lg">
-              LAB PLAYABLE · EARLY
+        </h1>
+        <span className="font-telemetry text-[11px] text-[#6B778F]">
+          {activeCount} active · {meta.dmcaNoticeCount} DMCA notices
+        </span>
+      </div>
+
+      {/* Top Row: Giant Score + 3 Crisp Summary Tiles */}
+      <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+        <div>
+          <div className="flex items-baseline gap-1">
+            <span className="font-display text-6xl font-bold tracking-tight text-[#10E3B4] sm:text-7xl">
+              {leaderScore.toFixed(1)}
+            </span>
+            <span className="font-display text-3xl font-semibold text-[#00D4FF] sm:text-4xl">
+              %
             </span>
           </div>
+
           {leader && (
-            <button
-              id="hero-inspect-leader-btn"
-              type="button"
-              onClick={() => onInspectBuild(leader.id)}
-              className="font-telemetry text-xs text-[#9AA6BE] transition-colors hover:text-[#00F0FF]"
-            >
-              Leader:{' '}
-              <span className="font-semibold text-[#E8EDF5]">{leader.name}</span> (
-              {leaderScore.toFixed(1)}/100) →
-            </button>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1 font-telemetry text-[10px] font-semibold uppercase tracking-wider text-[#FBBF24]">
+                <Crown className="h-3 w-3" />
+                LEADER
+              </span>
+              <button
+                id="hero-inspect-leader-btn"
+                type="button"
+                onClick={() => onInspectBuild(leader.id)}
+                className="inline-flex items-center gap-1.5 font-display text-sm font-semibold text-[#F1F5FB] hover:text-[#00E5FF]"
+              >
+                <BuildAvatar build={leader} size="xs" />
+                <span>{leader.name}</span>
+              </button>
+              {leader.latestRelease?.tag && (
+                <span className="rounded-full border border-[#10E3B4]/30 bg-[#10E3B4]/10 px-2 py-0.5 font-telemetry text-[10px] font-medium text-[#6EE7B7]">
+                  {leader.latestRelease.tag}
+                </span>
+              )}
+              <span className="rounded-full bg-[#EDF2FA] px-2 py-0.5 font-telemetry text-[10px] font-semibold text-[#090B10]">
+                {leaderEff?.activeRtOn ? 'RT on' : 'RT off'}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#10E3B4]/30 bg-[#10E3B4]/10 px-2 py-0.5 font-telemetry text-[10px] font-medium text-[#34D399]">
+                <Check className="h-3 w-3" />
+                Playable
+              </span>
+            </div>
           )}
         </div>
-      </div>
 
-      {/* Explicit 2D Menu vs 3D Open-World Split */}
-      <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
-        {/* 2D Menu Panel */}
-        <div className="telemetry-panel-inset rounded-xl p-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Monitor className="h-4 w-4 text-[#10B981]" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#C4CFE2]">
-                2D Menus &amp; UI Layer
-              </span>
-            </div>
-            <span className="rounded bg-[#10B981]/15 px-2 py-0.5 font-telemetry text-[11px] font-semibold text-[#34D399]">
-              VERIFIED · 100% REACHED
-            </span>
+        {/* 3 Clean Minimal Stat Tiles */}
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="telemetry-panel-inset rounded-2xl px-4 py-3">
+            <p className="font-display text-base font-bold text-[#F1F5FB] sm:text-lg">
+              Playable
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#7D89A1]">Furthest milestone</p>
           </div>
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
-            <div
-              className="h-full rounded-full bg-[#10B981] transition-all duration-500"
-              style={{ width: '96%' }}
-            />
+          <div className="telemetry-panel-inset rounded-2xl px-4 py-3">
+            <p className="font-telemetry text-base font-bold text-[#F1F5FB] sm:text-lg">
+              {meta.totalTesters.toLocaleString()}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#7D89A1]">Testers</p>
           </div>
-          <p className="mt-2.5 text-xs text-[#8B97AF]">
-            Executable loads, title screen, settings, and pause HUD work reliably
-            across all {verifiedBuilds.length} Lab Verified builds (HUD accuracy ~90%).
-          </p>
-        </div>
-
-        {/* 3D Open-World Panel */}
-        <div className="telemetry-panel-inset rounded-xl p-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Layers className="h-4 w-4 text-[#00F0FF]" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#C4CFE2]">
-                3D Open-World (Lab Measured)
-              </span>
-            </div>
-            <span className="rounded bg-[#00F0FF]/12 px-2 py-0.5 font-telemetry text-[11px] font-semibold text-[#00F0FF]">
-              {top3dOff.toFixed(1)} FPS RT-OFF · {top3dOn.toFixed(1)} FPS RT-ON
-            </span>
+          <div className="telemetry-panel-inset rounded-2xl px-4 py-3">
+            <p className="font-telemetry text-base font-bold text-[#F1F5FB] sm:text-lg">
+              {verifiedBuilds.length}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#7D89A1]">Builds ranked</p>
           </div>
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
-            <div
-              className="h-full rounded-full bg-[#00F0FF] transition-all duration-500"
-              style={{ width: `${Math.min(100, Math.round(leaderScore))}%` }}
-            />
-          </div>
-          <p className="mt-2.5 text-xs text-[#8B97AF]">
-            Measured across {meta.totalTesters.toLocaleString()} independent testers
-            (e.g. vodka 31.7 FPS, LarpCity 29.0 FPS RT-Off, larp-amd 27.5 FPS).
-          </p>
         </div>
       </div>
 
-      {/* 5 Live Telemetry Counters */}
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <div className="telemetry-panel-inset rounded-xl px-3.5 py-3">
-          <div className="flex items-center justify-between text-[11px] text-[#7D89A1]">
-            <span>Since Console Launch</span>
-            <Clock className="h-3.5 w-3.5 text-[#5F6B82]" />
-          </div>
-          <p className="mt-1.5 font-telemetry text-xl font-bold text-[#F1F5FB]">
-            {daysSinceConsole}d
-          </p>
-          <p className="mt-0.5 font-telemetry text-[11px] text-[#6B778F]">
-            Nov 19, 2026
-          </p>
+      {/* Signature Interactive Milestone Progress Bar */}
+      <div className="mt-8">
+        {/* Floating Top-Build Avatar Markers */}
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <span className="font-telemetry text-[11px] text-[#6B778F]">
+            2D Menus: <strong className="text-[#34D399]">60 FPS</strong> · 3D World:{' '}
+            <strong className="text-[#00E5FF]">
+              {leaderEff ? `${leaderEff.avgFps} FPS` : '—'}
+            </strong>{' '}
+            ({leaderEff && leaderEff.vramGb > 0 ? `${leaderEff.vramGb} GB VRAM` : 'Lab'})
+          </span>
+
+          {focusedBuild && (
+            <div className="flex items-center gap-2">
+              <span className="hidden font-telemetry text-xs font-semibold text-[#E8EDF5] sm:inline">
+                {focusedBuild.name}{' '}
+                <span className="text-[#00E5FF]">| {focusedScore.toFixed(1)}%</span>
+              </span>
+              <div className="flex items-center -space-x-1.5">
+                {topMarkers.map((b) => {
+                  const isLeader = b.id === leader?.id
+                  const isActive = b.id === focusedBuild.id
+                  return (
+                    <button
+                      key={b.id}
+                      type="button"
+                      title={`${b.name} — ${getBuildPlayabilityScore(b, rtMode).toFixed(1)}%`}
+                      onMouseEnter={() => setHoveredId(b.id)}
+                      onMouseLeave={() => setHoveredId(null)}
+                      onClick={() => onInspectBuild(b.id)}
+                      className={`relative rounded-full transition-transform hover:z-20 hover:scale-110 ${
+                        isActive
+                          ? 'z-10 ring-2 ring-[#00E5FF]'
+                          : isLeader
+                            ? 'ring-2 ring-[#10E3B4]'
+                            : 'ring-2 ring-[#11141E]'
+                      }`}
+                    >
+                      <BuildAvatar build={b} size="sm" />
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
-        <div className="telemetry-panel-inset rounded-xl px-3.5 py-3">
-          <div className="flex items-center justify-between text-[11px] text-[#7D89A1]">
-            <span>Since Exe Drop</span>
-            <Flame className="h-3.5 w-3.5 text-[#F59E0B]" />
-          </div>
-          <p className="mt-1.5 font-telemetry text-xl font-bold text-[#F1F5FB]">
-            {daysSinceDrop}d
-          </p>
-          <p className="mt-0.5 font-telemetry text-[11px] text-[#6B778F]">
-            {exeDropLabel}
-          </p>
+        {/* Main Sleek Track */}
+        <div className="relative h-3.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+          <div
+            className="race-bar-fill h-full rounded-full transition-all duration-500"
+            style={{ width: `${Math.min(100, Math.max(4, leaderScore))}%` }}
+          />
+          {milestones.map((m) => (
+            <span
+              key={m.label}
+              className="pointer-events-none absolute top-0 bottom-0 w-[1px] bg-[#090B10]/55"
+              style={{ left: `${m.pct}%` }}
+            />
+          ))}
         </div>
 
-        <div className="telemetry-panel-inset rounded-xl px-3.5 py-3">
-          <div className="flex items-center justify-between text-[11px] text-[#7D89A1]">
-            <span>Active Projects</span>
-            <Cpu className="h-3.5 w-3.5 text-[#00F0FF]" />
+        {/* Clean Milestone Labels Underneath */}
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {milestones.map((m) => (
+              <span key={m.label} className="inline-flex items-center gap-1.5 text-[#C4CFE2]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#00D4FF]" />
+                <span className="font-telemetry text-[10px] text-[#00D4FF]">{m.pct}%</span>
+                <span>{m.label}</span>
+              </span>
+            ))}
           </div>
-          <p className="mt-1.5 font-telemetry text-xl font-bold text-[#F1F5FB]">
-            {activeBuilds.length}
-          </p>
-          <p className="mt-0.5 font-telemetry text-[11px] text-[#6B778F]">
-            {activeBuilds.length - verifiedBuilds.length} early / &lt;25 testers
-          </p>
+          <div className="flex items-center gap-3 font-telemetry text-[10px] text-[#7D89A1]">
+            <span className="hidden sm:inline">Frame rate · Visual fidelity · Memory</span>
+            <span className="text-[#9AA6BE]">100% Complete</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Meta & CTA Footer */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-4 text-xs text-[#8B97AF]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <span className="inline-flex items-center gap-1.5">
+            <Monitor className="h-3.5 w-3.5 text-[#00D4FF]" />
+            <span>1440p upscaled to 4K baseline</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#00D4FF]" />
+            <span>{meta.totalReports.toLocaleString()} lab reports · No frame gen</span>
+          </span>
         </div>
 
-        <div className="telemetry-panel-inset rounded-xl px-3.5 py-3">
-          <div className="flex items-center justify-between text-[11px] text-[#7D89A1]">
-            <span>Verified Lab Builds</span>
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981]" />
-          </div>
-          <p className="mt-1.5 font-telemetry text-xl font-bold text-[#00F0FF]">
-            {verifiedBuilds.length}
-          </p>
-          <p className="mt-0.5 font-telemetry text-[11px] text-[#6B778F]">
-            25+ independent testers
-          </p>
-        </div>
-
-        <div className="telemetry-panel-inset col-span-2 rounded-xl px-3.5 py-3 sm:col-span-1">
-          <div className="flex items-center justify-between text-[11px] text-[#7D89A1]">
-            <span>DMCA &amp; Archived</span>
-            <Skull className="h-3.5 w-3.5 text-[#FF2A85]" />
-          </div>
-          <p className="mt-1.5 font-telemetry text-xl font-bold text-[#FF2A85]">
-            {dmcaBuilds.length}
-          </p>
-          <p className="mt-0.5 font-telemetry text-[11px] text-[#6B778F]">
-            {meta.dmcaNoticeCount} Take-Two notices
-          </p>
-        </div>
+        <button
+          type="button"
+          onClick={onOpenSubmitModal}
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#00E5FF] px-4 py-1.5 text-xs font-semibold text-[#090B10] transition-colors hover:bg-[#4BF0FF]"
+        >
+          <span>Test a build</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </button>
       </div>
     </section>
   )

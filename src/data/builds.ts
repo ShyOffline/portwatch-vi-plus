@@ -48,11 +48,28 @@ export function computeWeightedSubScore(m: SubMetrics): number {
   return Math.round(weighted * 10) / 10
 }
 
+export function resolveBuildRtOn(
+  build: PortBuild,
+  mode: 'best' | 'on' | 'off' | boolean,
+): boolean {
+  if (typeof mode === 'boolean') return mode
+  if (mode === 'on') return true
+  if (mode === 'off') return false
+  // 'best': pick whichever mode has the higher verified PortWatch Lab score
+  const sOff = build.labScoreRtOff ?? 0
+  const sOn = build.telemetry.world3d.rtOn.supported ? (build.labScoreRtOn ?? 0) : 0
+  return sOn > sOff
+}
+
 /**
  * Returns the authoritative PortWatch Lab playability score (0-100) for the active
- * RT mode when measured by real lab reports, falling back to the weighted sub-metric score.
+ * RT mode ('best' | 'on' | 'off' | boolean), falling back to weighted sub-metrics.
  */
-export function getBuildPlayabilityScore(build: PortBuild, rtOn = false): number {
+export function getBuildPlayabilityScore(
+  build: PortBuild,
+  mode: 'best' | 'on' | 'off' | boolean = 'best',
+): number {
+  const rtOn = resolveBuildRtOn(build, mode)
   if (rtOn && build.labScoreRtOn != null && build.labScoreRtOn > 0) {
     return build.labScoreRtOn
   }
@@ -64,30 +81,31 @@ export function getBuildPlayabilityScore(build: PortBuild, rtOn = false): number
   return computeWeightedSubScore(build.subMetrics)
 }
 
-// Backwards-compatible alias
 export function computePlayabilityScore(
   input: SubMetrics | PortBuild,
-  rtOn = false,
+  mode: 'best' | 'on' | 'off' | boolean = 'best',
 ): number {
   if ('subMetrics' in input) {
-    return getBuildPlayabilityScore(input, rtOn)
+    return getBuildPlayabilityScore(input, mode)
   }
   return computeWeightedSubScore(input)
 }
 
 export function getEffectiveTelemetry(
   build: PortBuild,
-  rtOn: boolean,
+  mode: 'best' | 'on' | 'off' | boolean,
   upscaled: boolean,
 ): {
   avgFps: number
   low1Pct: number
   vramGb: number
   rtSupported: boolean
+  activeRtOn: boolean
   upscaledApplied: boolean
   score: number
 } {
-  const useRt = rtOn && build.telemetry.world3d.rtOn.supported
+  const wantRt = resolveBuildRtOn(build, mode)
+  const useRt = wantRt && build.telemetry.world3d.rtOn.supported
   const bucket = useRt
     ? build.telemetry.world3d.rtOn
     : build.telemetry.world3d.rtOff
@@ -97,8 +115,9 @@ export function getEffectiveTelemetry(
     low1Pct: useUpscale ? bucket.upscaled1Pct : bucket.native1Pct,
     vramGb: bucket.vramGb,
     rtSupported: build.telemetry.world3d.rtOn.supported,
+    activeRtOn: useRt,
     upscaledApplied: useUpscale,
-    score: getBuildPlayabilityScore(build, rtOn),
+    score: getBuildPlayabilityScore(build, mode),
   }
 }
 

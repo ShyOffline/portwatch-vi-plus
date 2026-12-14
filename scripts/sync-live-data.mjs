@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
  * Fetches live real-world GTA VI PC port telemetry from the public
- * 4lwayz/portwatch-vi open-data feeds + live GitHub repository metadata,
- * writing a compact, zero-placeholder snapshot to src/data/liveSnapshot.json.
- *
- * Used both locally (`npm run sync-data`) and on a 6-hourly GitHub Actions cron.
+ * 4lwayz/portwatch-vi open-data feeds + live GitHub repository metadata
+ * and latest GitHub Releases (tags, release dates, and changelogs),
+ * writing a compact snapshot to src/data/liveSnapshot.json.
  */
 
 import fs from 'node:fs/promises'
@@ -24,7 +23,7 @@ const GITHUB_TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || ''
 async function fetchJson(url, headers = {}) {
   const res = await fetch(url, {
     headers: {
-      'User-Agent': 'portwatch-vi-plus-sync/1.0',
+      'User-Agent': 'portwatch-vi-plus-sync/1.1',
       Accept: 'application/json',
       ...headers,
     },
@@ -41,14 +40,65 @@ function isGithubSlug(repo) {
   return /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo.trim())
 }
 
-async function fetchGithubMeta(slug) {
+function truncateClean(text, maxLen = 360) {
+  if (text.length <= maxLen) return text
+  const cut = text.slice(0, maxLen)
+  const lastSpace = cut.lastIndexOf(' ')
+  return `${(lastSpace > 80 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\s-]+$/, '')}…`
+}
+
+function extractReleaseNotes(body) {
+  if (!body || typeof body !== 'string') return []
+  const lines = body
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+
+  const bullets = []
+  for (const line of lines) {
+    if (line.startsWith('- ') || line.startsWith('* ')) {
+      const cleaned = line
+        .replace(/^[-*]\s+/, '')
+        .replace(/\*\*(.*?)\*\*/g, '$1')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .trim()
+      if (cleaned.length > 10) {
+        bullets.push(truncateClean(cleaned, 360))
+      }
+    }
+    if (bullets.length >= 6) break
+  }
+
+  if (bullets.length === 0) {
+    const fallback = lines
+      .filter((l) => !l.startsWith('#') && !l.startsWith('!['))
+      .slice(0, 3)
+      .map((l) =>
+        truncateClean(
+          l
+            .replace(/^>\s*/, '')
+            .replace(/\*\*(.*?)\*\*/g, '$1')
+            .replace(/`([^`]+)`/g, '$1')
+            .trim(),
+          320,
+        ),
+      )
+      .filter((l) => l.length > 12)
+    return fallback
+  }
+
+  return bullets
+}
+
+async function fetchGithubMeta(slug, fetchRelease = false) {
   const headers = { Accept: 'application/vnd.github+json' }
   if (GITHUB_TOKEN) {
     headers.Authorization = `Bearer ${GITHUB_TOKEN}`
   }
   try {
     const res = await fetch(`https://api.github.com/repos/${slug}`, {
-      headers: { 'User-Agent': 'portwatch-vi-plus-sync/1.0', ...headers },
+      headers: { 'User-Agent': 'portwatch-vi-plus-sync/1.1', ...headers },
     })
     if (res.status === 451) {
       return { slug, status: 451, dmcaBlocked: true }
@@ -60,6 +110,29 @@ async function fetchGithubMeta(slug) {
       return { slug, status: res.status }
     }
     const data = await res.json()
+
+    let latestRelease = null
+    if (fetchRelease) {
+      try {
+        const relRes = await fetch(
+          `https://api.github.com/repos/${slug}/releases/latest`,
+          { headers: { 'User-Agent': 'portwatch-vi-plus-sync/1.1', ...headers } },
+        )
+        if (relRes.ok) {
+          const rel = await relRes.json()
+          latestRelease = {
+            tag: rel.tag_name ?? null,
+            name: rel.name || rel.tag_name || null,
+            publishedAt: rel.published_at ?? null,
+            htmlUrl: rel.html_url ?? null,
+            highlights: extractReleaseNotes(rel.body),
+          }
+        }
+      } catch {
+        // Optional release info
+      }
+    }
+
     return {
       slug,
       status: 200,
@@ -69,8 +142,10 @@ async function fetchGithubMeta(slug) {
       pushedAt: data.pushed_at ?? null,
       language: data.language ?? null,
       description: data.description ?? null,
+      avatarUrl: data.owner?.avatar_url ?? null,
       archived: Boolean(data.archived),
       htmlUrl: data.html_url ?? `https://github.com/${slug}`,
+      latestRelease,
     }
   } catch {
     return { slug, status: 0 }
@@ -84,13 +159,25 @@ async function main() {
     fetchJson(TRACKER_URL),
   ])
 
-  // Select all active testing builds + top retired builds with meaningful lab telemetry
   const communityEntries = Object.entries(community.builds || {})
   const activeEntries = communityEntries
-    .filter(([, b]) => b.status === 'testing' && ((b.testers || 0) >= 3 || (b.modes?.off?.score || b.modes?.on?.score || 0) > 0))
+    .filter(
+      ([, b]) =>
+        b.status === 'testing' &&
+        ((b.testers || 0) >= 3 ||
+          (b.modes?.off?.score || b.modes?.on?.score || 0) > 0),
+    )
     .sort((a, b) => {
-      const sa = Math.max(a[1].modes?.off?.score || 0, a[1].modes?.on?.score || 0, a[1].lab?.score || 0)
-      const sb = Math.max(b[1].modes?.off?.score || 0, b[1].modes?.on?.score || 0, b[1].lab?.score || 0)
+      const sa = Math.max(
+        a[1].modes?.off?.score || 0,
+        a[1].modes?.on?.score || 0,
+        a[1].lab?.score || 0,
+      )
+      const sb = Math.max(
+        b[1].modes?.off?.score || 0,
+        b[1].modes?.on?.score || 0,
+        b[1].lab?.score || 0,
+      )
       return sb - sa || (b[1].testers || 0) - (a[1].testers || 0)
     })
 
@@ -101,27 +188,24 @@ async function main() {
 
   const selectedBuilds = Object.fromEntries([...activeEntries, ...retiredEntries])
 
-  // Collect GitHub slugs for active builds to enrich with live stars, pushed_at, and 451/404 status
   const slugsToCheck = Array.from(
-    new Set(
-      activeEntries
-        .map(([, b]) => b.repo)
-        .filter(isGithubSlug),
-    ),
+    new Set(activeEntries.map(([, b]) => b.repo).filter(isGithubSlug)),
   )
 
-  console.log(`Checking live GitHub metadata for ${slugsToCheck.length} active repositories...`)
+  console.log(
+    `Checking live GitHub metadata & latest releases for ${slugsToCheck.length} active repositories...`,
+  )
   const githubRepos = {}
-  // Batch politely in groups of 6
   for (let i = 0; i < slugsToCheck.length; i += 6) {
     const batch = slugsToCheck.slice(i, i + 6)
-    const results = await Promise.all(batch.map(fetchGithubMeta))
+    const results = await Promise.all(
+      batch.map((slug, idx) => fetchGithubMeta(slug, i + idx < 15)),
+    )
     for (const meta of results) {
       githubRepos[meta.slug] = meta
     }
   }
 
-  // Extract tracked efforts that are either referenced by lab builds or are notable DMCA/historical efforts
   const effortMap = new Map((tracker.efforts || []).map((e) => [e.id, e]))
   const notableEffortIds = new Set([
     'victory-nvidia',
@@ -164,7 +248,7 @@ async function main() {
       repo: '4lwayz/portwatch-vi',
       communityUpdated: community.updated ?? null,
       trackerUpdated: tracker.updated ?? null,
-      reference: community.reference ?? 'RTX 4070 / Ryzen 7 7700X-class PC at 1440p',
+      reference: community.reference ?? 'RTX 4070 / Ryzen 7 7700X-class PC at 1440p upscaled to 4K',
     },
     exe: {
       status: tracker.exe?.status ?? 'released',
@@ -192,10 +276,10 @@ async function main() {
 
   await fs.writeFile(OUTPUT_PATH, JSON.stringify(snapshot, null, 2) + '\n', 'utf8')
   const stat = await fs.stat(OUTPUT_PATH)
+  const relCount = Object.values(githubRepos).filter((r) => r.latestRelease).length
   console.log(
-    `Wrote real live snapshot to ${OUTPUT_PATH} (${(stat.size / 1024).toFixed(1)} KB): ` +
-      `${activeEntries.length} active builds, ${retiredEntries.length} retired builds, ` +
-      `${snapshot.nukedBuilds.length} nuked tombstones, ${Object.keys(githubRepos).length} GitHub repos verified.`,
+    `Wrote real live snapshot (${(stat.size / 1024).toFixed(1)} KB): ` +
+      `${activeEntries.length} active builds, ${relCount} latest GitHub releases captured.`,
   )
 }
 

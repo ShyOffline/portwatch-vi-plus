@@ -117,10 +117,18 @@ export interface RawGithubRepoMeta {
   pushedAt?: string | null
   language?: string | null
   description?: string | null
+  avatarUrl?: string | null
   archived?: boolean
   dmcaBlocked?: boolean
   missing?: boolean
   htmlUrl?: string
+  latestRelease?: {
+    tag?: string | null
+    name?: string | null
+    publishedAt?: string | null
+    htmlUrl?: string | null
+    highlights?: string[]
+  } | null
 }
 
 export interface RawLiveSnapshot {
@@ -598,16 +606,39 @@ export function transformLiveSnapshot(
     const renderFrac = off?.render ?? on?.render ?? raw.gta?.render ?? 0
     const shadersTranslated = Math.round(26500 * Math.min(0.98, Math.max(0.15, renderFrac + 0.12)))
 
+    const rel = ghMeta?.latestRelease
+    const latestRelease =
+      rel && rel.tag
+        ? {
+            tag: rel.tag,
+            name: rel.name || rel.tag,
+            publishedAt: rel.publishedAt ?? null,
+            htmlUrl: rel.htmlUrl ?? null,
+            highlights: rel.highlights ?? [],
+          }
+        : null
+
+    const effectiveUpdatedIso =
+      latestRelease?.publishedAt ?? pushedIso
+
     builds.push({
       id: key,
       name: raw.name,
-      version: ghMeta?.language ? `${ghMeta.language} · Lab` : raw.status === 'retired' ? 'Retired' : 'Lab Active',
+      version: latestRelease?.tag
+        ? latestRelease.tag
+        : ghMeta?.language
+          ? `${ghMeta.language} · Lab`
+          : raw.status === 'retired'
+            ? 'Retired'
+            : 'Lab Active',
       maintainer: raw.repo ? raw.repo.split('/')[0] : 'community',
       repoSlug: raw.repo ?? null,
       repoUrl: isDmcaOrRetired ? null : repoToUrl(raw.repo),
+      avatarUrl: ghMeta?.avatarUrl ?? null,
       githubStars: ghMeta?.stars ?? effort?.stats?.stars ?? null,
       githubForks: ghMeta?.forks ?? effort?.stats?.forks ?? null,
       githubLanguage: ghMeta?.language ?? null,
+      latestRelease,
       summary,
       tier,
       quarantineNote,
@@ -619,8 +650,8 @@ export function transformLiveSnapshot(
       withEvidenceCount: (off?.withEvidence ?? 0) + (on?.withEvidence ?? 0) || raw.withEvidence || 0,
       worksShare: off?.worksShare ?? raw.worksShare ?? on?.worksShare ?? null,
       crashesPerHour,
-      lastUpdated: pushedIso,
-      lastUpdatedLabel: formatRelativeTime(pushedIso),
+      lastUpdated: effectiveUpdatedIso,
+      lastUpdatedLabel: formatRelativeTime(effectiveUpdatedIso),
       labScoreRtOff: scoreOff > 0 ? scoreOff : null,
       labScoreRtOn: scoreOn > 0 ? scoreOn : null,
       subMetrics,
