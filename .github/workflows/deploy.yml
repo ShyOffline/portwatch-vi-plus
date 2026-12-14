@@ -36,7 +36,8 @@ jobs:
       - name: Sync live PortWatch VI & GitHub telemetry snapshot
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run sync-data || echo "Live sync fallback: using bundled snapshot"
+        run: |
+          npm run sync-data || echo "Live sync fallback - using bundled snapshot"
 
       - name: Type-check and build
         run: npm run build
