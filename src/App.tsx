@@ -346,7 +346,7 @@ export default function App() {
       />
 
       {/* Spacious Centered Editorial Container */}
-      <main className="mx-auto max-w-[980px] space-y-6 px-4 py-7 sm:px-6 lg:py-9">
+      <main className="mx-auto max-w-[1040px] space-y-6 px-4 py-6 sm:px-6 lg:py-8">
         {activeTab === 'race' && (
           <>
             <HeroTelemetry
@@ -354,6 +354,7 @@ export default function App() {
               meta={meta}
               rtMode={rtMode}
               onInspectBuild={handleInspectBuild}
+              onOpenEstimator={() => setActiveTab('estimator')}
               onOpenSubmitModal={() => handleOpenLogModal()}
             />
 
@@ -374,7 +375,6 @@ export default function App() {
               compareIds={compareIds}
               onToggleCompare={handleToggleCompare}
               onLogReport={(id) => handleOpenLogModal(id)}
-              onOpenEstimator={() => setActiveTab('estimator')}
             />
           </>
         )}
@@ -426,7 +426,7 @@ export default function App() {
       </main>
 
       <footer className="mt-14 border-t border-white/[0.06] bg-[#07090E]">
-        <div className="mx-auto flex max-w-[980px] flex-col gap-2 px-4 py-6 text-xs text-[#6B778F] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-[1040px] flex-col gap-2 px-4 py-6 text-xs text-[#6B778F] sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
             <strong className="font-display text-[#C4CFE2]">PortWatch VI+</strong> ·
             MIT License · Live data via{' '}
